@@ -124,7 +124,12 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
   const [flipped, setFlipped] = useState<boolean>(game.userSide === 'b');
 
   // Review helpers
-  const [peekBest, setPeekBest] = useState(false);
+  const [bestPreview, setBestPreview] = useState<{
+    active: boolean;
+    phase: 'reset' | 'played';
+    fen: string;
+    lastMove: { from: string; to: string } | null;
+  } | null>(null);
   const [forcedReveal, setForcedReveal] = useState(false);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [isCoachSpeaking, setIsCoachSpeaking] = useState(false);
@@ -150,6 +155,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
   // On-board transient popup bubble ("Try again!" / "Correct!")
   const [boardBubble, setBoardBubble] = useState<BoardPopupBubble | null>(null);
   const bubbleTimerRef = useRef<number | null>(null);
+  const bestTimerRef = useRef<number | null>(null);
   const lastStepTimestampRef = useRef<number>(0);
   const nextTimerRef = useRef<number | null>(null);
   const swapTimerRef = useRef<number | null>(null);
@@ -188,6 +194,14 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
     },
     [settings.highlightKeyMovesFor, game.userSide]
   );
+
+  const cancelBestPreview = useCallback(() => {
+    if (bestTimerRef.current !== null) {
+      window.clearTimeout(bestTimerRef.current);
+      bestTimerRef.current = null;
+    }
+    setBestPreview(null);
+  }, []);
 
   const cancelNextSequence = useCallback(() => {
     nextRunIdRef.current += 1;
@@ -240,6 +254,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
       if (fromManualAction) {
         cancelNextSequence();
       }
+      cancelBestPreview();
       const now = Date.now();
       const deltaMs = now - lastStepTimestampRef.current;
       lastStepTimestampRef.current = now;
@@ -255,7 +270,6 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
       }));
 
       setCurrentPly(clamped);
-      setPeekBest(false);
       setForcedReveal(false);
       setCoachExpanded(false);
       setShowCoachPicker(false);
@@ -268,7 +282,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
         playSoundForSan(targetMove.san, settings.soundEnabled);
       }
     },
-    [game.moves, settings.soundEnabled, cancelNextSequence]
+    [game.moves, settings.soundEnabled, cancelNextSequence, cancelBestPreview]
   );
 
   // Auto-hide boring moves (good / book / excellent) after ~1s when key_only OR stepping quickly
@@ -309,11 +323,14 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
     if (retryState?.active) {
       return retryState.attemptedFen || retryState.targetMove.fenBefore;
     }
+    if (bestPreview?.active) {
+      return bestPreview.fen;
+    }
     if (linePreview?.active) {
       return linePreview.fen;
     }
     return baseGameFen;
-  }, [mode, analysisHistory, retryState, linePreview, baseGameFen]);
+  }, [mode, analysisHistory, retryState, bestPreview, linePreview, baseGameFen]);
 
   const activeLastMove = useMemo(() => {
     if (mode === 'analysis' && analysisHistory.length > 0) {
@@ -323,11 +340,14 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
     if (retryState?.active) {
       return retryState.attemptedMove || null;
     }
+    if (bestPreview?.active) {
+      return bestPreview.lastMove;
+    }
     if (linePreview?.active) {
       return linePreview.lastMove;
     }
     return currentMove ? { from: currentMove.from, to: currentMove.to } : null;
-  }, [mode, analysisHistory, retryState, linePreview, currentMove]);
+  }, [mode, analysisHistory, retryState, bestPreview, linePreview, currentMove]);
 
   // Live Stockfish MultiPV in Self Analysis Mode
   useEffect(() => {
@@ -412,12 +432,15 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
     routineCleared,
   ]);
 
-  // Cleanup speech, bubble timer, and Next sequence timers on unmount
+  // Cleanup speech, bubble timer, best timer, and Next sequence timers on unmount
   useEffect(() => {
     return () => {
       stopCoachSpeech();
       if (bubbleTimerRef.current !== null) {
         window.clearTimeout(bubbleTimerRef.current);
+      }
+      if (bestTimerRef.current !== null) {
+        window.clearTimeout(bestTimerRef.current);
       }
       if (nextTimerRef.current !== null) {
         window.clearTimeout(nextTimerRef.current);
@@ -600,6 +623,21 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
       return [];
     }
 
+    if (bestPreview?.active) {
+      if (bestPreview.phase === 'reset' && currentMove.bestMoveUci.length >= 4) {
+        return [
+          {
+            from: currentMove.bestMoveUci.slice(0, 2),
+            to: currentMove.bestMoveUci.slice(2, 4),
+            color: '#81B64C',
+            width: 16,
+            opacity: 0.9,
+          },
+        ];
+      }
+      return [];
+    }
+
     const arrows: BoardArrow[] = [];
     const isBadMove =
       currentMove.classification === 'inaccuracy' ||
@@ -650,6 +688,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
     mode,
     liveLines,
     retryState,
+    bestPreview,
     linePreview,
     isSteppingNext,
     currentMove,
@@ -660,15 +699,21 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
     if (mode === 'analysis' && liveLines.length > 0) {
       return liveLines[0].eval;
     }
+    if (bestPreview?.active && currentMove) {
+      if (bestPreview.phase === 'played') return currentMove.bestEval;
+      const prevMove = currentPly > 1 ? game.moves[currentPly - 2] ?? null : null;
+      return prevMove ? prevMove.evalAfter : currentMove.evalBefore;
+    }
     if (linePreview?.active && currentMove) {
       return currentMove.bestEval;
     }
     if (currentMove) return currentMove.evalAfter;
     return { type: 'cp', value: 20 };
-  }, [mode, liveLines, linePreview, currentMove]);
+  }, [mode, liveLines, bestPreview, linePreview, currentMove, currentPly, game.moves]);
 
   // Next button: freezes Coach bubble, fast-plays intermediate moves (120ms slide), and swaps bubble on landing
   const jumpNextKeyMove = () => {
+    cancelBestPreview();
     setLinePreview(null);
     setRetryState(null);
     setBoardBubble(null);
@@ -751,10 +796,69 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
     stepLoop(currentPly + 1);
   };
 
+  // Best button: returns to previous position first, then animates the engine's best move
+  const handlePlayBestMove = () => {
+    if (!currentMove) return;
+    cancelNextSequence();
+    setIsAutoPlaying(false);
+    setLinePreview(null);
+    setRetryState(null);
+    setBoardBubble(null);
+    setForcedReveal(true);
+    setRoutineCleared(false);
+
+    if (bestPreview?.active) {
+      cancelBestPreview();
+      setMoveAnim((prev) => ({ animate: false, key: prev.key + 1 }));
+      return;
+    }
+
+    const prevMove = currentPly > 1 ? game.moves[currentPly - 2] ?? null : null;
+    const resetLastMove = prevMove ? { from: prevMove.from, to: prevMove.to } : null;
+
+    // Step 1: Return cleanly to previous position (fenBefore)
+    setMoveAnim((prev) => ({ animate: false, key: prev.key + 1 }));
+    setBestPreview({
+      active: true,
+      phase: 'reset',
+      fen: currentMove.fenBefore,
+      lastMove: resetLastMove,
+    });
+
+    const bestUci = currentMove.bestMoveUci;
+    if (!bestUci || bestUci.length < 4) return;
+
+    // Step 2: Play and animate the best move
+    bestTimerRef.current = window.setTimeout(() => {
+      bestTimerRef.current = null;
+      try {
+        const chess = new Chess(currentMove.fenBefore);
+        const mv = chess.move({
+          from: bestUci.slice(0, 2) as Square,
+          to: bestUci.slice(2, 4) as Square,
+          promotion: bestUci.length > 4 ? (bestUci[4] as PieceType) : undefined,
+        });
+        if (mv) {
+          playSoundForSan(mv.san, settings.soundEnabled);
+          setMoveAnim((prev) => ({ animate: true, key: prev.key + 1 }));
+          setBestPreview({
+            active: true,
+            phase: 'played',
+            fen: chess.fen(),
+            lastMove: { from: mv.from, to: mv.to },
+          });
+        }
+      } catch {
+        cancelBestPreview();
+      }
+    }, 220);
+  };
+
   // Show (bottom left): auto-plays the engine's suggested continuation (3-5 moves) on the board
   const handleShowLine = () => {
     if (!currentMove) return;
     cancelNextSequence();
+    cancelBestPreview();
     setIsAutoPlaying(false);
     setForcedReveal(true);
     setRoutineCleared(false);
@@ -829,6 +933,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
 
   const handleStartRetry = () => {
     if (!currentMove) return;
+    cancelBestPreview();
     setIsAutoPlaying(false);
     setLinePreview(null);
     setBoardBubble(null);
@@ -1067,352 +1172,11 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
         </div>
       )}
 
-      {/* Main Stage: Mobile puts Coach at top -> Board -> Move list -> Controls; Desktop is Board | Right Panel (Coach top -> Move list -> Controls) */}
-      <main
-        className={
-          mode === 'review'
-            ? 'mx-auto w-full max-w-6xl flex-1 min-h-0 grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto_auto] lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_430px] lg:grid-rows-[minmax(0,1fr)_auto_auto] lg:gap-x-6 lg:px-6 lg:py-3 overflow-hidden'
-            : 'mx-auto flex w-full max-w-6xl flex-1 min-h-0 flex-col lg:flex-row lg:items-stretch lg:justify-center lg:gap-6 lg:px-6 lg:py-3 overflow-hidden'
-        }
-      >
-        {/* REVIEW MODE: 1. COACH CARD AT TOP (Above board on mobile, top of right panel on desktop, with Show more) */}
-        {mode === 'review' && (
-          <div className="w-full max-w-2xl mx-auto lg:max-w-none lg:col-start-2 lg:row-start-1 lg:bg-[#211F1C] lg:rounded-t-2xl lg:border-t lg:border-x lg:border-white/8 flex flex-col justify-start min-h-0 px-2.5 pt-1.5 pb-1.5 lg:p-3.5 lg:pb-2 overflow-hidden">
-            {retryState?.active ? (
-              <div className="flex items-start gap-2.5">
-                {settings.showCoachAvatar && (
-                  <CoachAvatar
-                    coachId={settings.coachId}
-                    size="bust"
-                    isSpeaking={false}
-                  />
-                )}
-                <div
-                  key={`retry-${retryState.status}-${retryState.feedback}`}
-                  className="animate-coach-bubble flex-1 min-w-0 rounded-2xl bg-white px-3.5 py-2 text-[#262421] shadow-md max-h-[min(210px,29dvh)] lg:max-h-none overflow-y-auto"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#E6912C]">
-                      {retryState.status === 'correct' ? 'Correct!' : 'Retry Key Move'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRetryState(null);
-                        setBoardBubble(null);
-                      }}
-                      className="text-xs font-semibold text-slate-500 hover:text-slate-800"
-                    >
-                      Exit
-                    </button>
-                  </div>
-                  <p className="mt-0.5 text-xs sm:text-sm font-semibold text-[#262421]">
-                    {retryState.feedback}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-start gap-2.5 min-h-0">
-                {settings.showCoachAvatar && (
-                  <button
-                    type="button"
-                    onClick={() => setShowCoachPicker((v) => !v)}
-                    className="shrink-0 focus:outline-none"
-                    title="Switch Virtual Coach"
-                  >
-                    <CoachAvatar
-                      coachId={settings.coachId}
-                      size="bust"
-                      isSpeaking={isCoachSpeaking}
-                    />
-                  </button>
-                )}
-
-                {showCoachPicker ? (
-                  <div className="flex-1 min-w-0 rounded-2xl bg-[#312E2B] p-2 border border-white/10 shadow-md">
-                    <div className="flex items-center justify-between px-1 pb-1.5">
-                      <span className="text-[11px] font-semibold text-slate-300">
-                        Choose Coach
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowCoachPicker(false)}
-                        className="text-[11px] font-semibold text-slate-400 hover:text-white"
-                      >
-                        Done
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {COACH_LIST.map((coach) => (
-                        <button
-                          key={coach.id}
-                          type="button"
-                          onClick={() => {
-                            onUpdateSettings({ coachId: coach.id });
-                            setShowCoachPicker(false);
-                          }}
-                          className={`flex flex-col items-center gap-1 rounded-lg p-1.5 text-center ${
-                            coach.id === settings.coachId
-                              ? 'bg-[#81B64C]/20 ring-1 ring-[#81B64C]'
-                              : 'hover:bg-white/5'
-                          }`}
-                        >
-                          <CoachAvatar coachId={coach.id} size="sm" />
-                          <span className="truncate w-full text-[10px] font-semibold text-white">
-                            {coach.name.replace('Coach ', '')}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : frozenCoach ? (
-                  <div
-                    key="coach-card-frozen"
-                    className={`coach-shimmer flex-1 min-w-0 rounded-2xl bg-white px-3.5 py-2 text-[#262421] shadow-md transition-opacity duration-100 ${
-                      coachSwappingOut ? 'opacity-0' : 'opacity-70'
-                    }`}
-                  >
-                    {frozenCoach.isEmptyStart ? (
-                      <span className="text-xs sm:text-sm font-semibold text-[#262421]">
-                        {frozenCoach.headline}
-                      </span>
-                    ) : (
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2 min-w-0">
-                          {frozenCoach.classification && (
-                            <ClassificationCircleIcon
-                              type={frozenCoach.classification}
-                              size={20}
-                            />
-                          )}
-                          <span className="truncate text-sm font-bold text-[#262421]">
-                            {frozenCoach.headline}
-                          </span>
-                        </div>
-                        {frozenCoach.body && (
-                          <p className="text-xs text-[#4A4743] leading-snug line-clamp-2">
-                            {frozenCoach.body}
-                          </p>
-                        )}
-                        {frozenCoach.bestReason && (
-                          <p className="text-xs font-medium text-[#5A5651] leading-snug truncate">
-                            {frozenCoach.bestReason}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div
-                    key={`live-${currentPly}-${linePreview?.active ? 'best' : 'real'}`}
-                    onClick={() => {
-                      if (currentMove && !linePreview?.active) {
-                        setCoachExpanded((v) => !v);
-                      }
-                    }}
-                    className={`animate-coach-bubble flex-1 min-w-0 rounded-2xl bg-white px-3.5 py-2 text-[#262421] shadow-md ${
-                      currentMove && !linePreview?.active ? 'cursor-pointer' : ''
-                    } ${
-                      coachExpanded
-                        ? 'max-h-[min(210px,29dvh)] lg:max-h-[420px] overflow-y-auto'
-                        : 'overflow-hidden'
-                    }`}
-                  >
-                    {linePreview?.active && currentMove ? (
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <ClassificationCircleIcon type="best" size={20} />
-                          <span className="truncate text-sm font-bold text-[#262421]">
-                            Best line: {linePreview.movesSan.join(' ')}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setMoveAnim((prev) => ({ animate: false, key: prev.key + 1 }));
-                            setLinePreview(null);
-                          }}
-                          className="shrink-0 rounded-md bg-[#EFEFEF] px-2 py-0.5 text-xs font-bold text-[#262421] hover:bg-slate-200"
-                        >
-                          Back
-                        </button>
-                      </div>
-                    ) : currentMove && coachDisplay ? (
-                      (() => {
-                        const isSuboptimal =
-                          currentMove.classification === 'inaccuracy' ||
-                          currentMove.classification === 'mistake' ||
-                          currentMove.classification === 'miss' ||
-                          currentMove.classification === 'blunder';
-                        const fallbackBestReason =
-                          isSuboptimal &&
-                          currentMove.bestMoveSan &&
-                          currentMove.bestMoveSan !== currentMove.san
-                            ? `Best was ${currentMove.bestMoveSan}.`
-                            : undefined;
-                        const bestReasonText =
-                          currentMove.coachBestReason || fallbackBestReason;
-                        const evalSummaryText =
-                          currentMove.coachEvalSummary ||
-                          `Eval: ${formatEvalOneDecimal(currentMove.evalBefore)} → ${formatEvalOneDecimal(currentMove.evalAfter)}`;
-                        const hasBestLine =
-                          currentMove.bestLineSan.length > 0 &&
-                          currentMove.classification !== 'book';
-                        const hasExpandable = Boolean(
-                          isSuboptimal ||
-                            currentMove.coachDetails ||
-                            hasBestLine ||
-                            evalSummaryText
-                        );
-
-                        return (
-                          <div>
-                            {/* Layer 1: Headline (1 line, zero numbers) */}
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <ClassificationCircleIcon
-                                  type={currentMove.classification}
-                                  size={20}
-                                />
-                                <span className="truncate text-sm font-bold text-[#262421]">
-                                  {coachDisplay.headline}
-                                </span>
-                              </div>
-
-                              <div className="flex items-center gap-1 shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (isCoachSpeaking) {
-                                      stopCoachSpeech();
-                                      setIsCoachSpeaking(false);
-                                    } else {
-                                      speakCoachMessage(
-                                        `${coachDisplay.headline}. ${coachDisplay.body}${
-                                          bestReasonText ? ` ${bestReasonText}` : ''
-                                        }`,
-                                        settings.coachId,
-                                        {
-                                          onStart: () => setIsCoachSpeaking(true),
-                                          onEnd: () => setIsCoachSpeaking(false),
-                                        }
-                                      );
-                                    }
-                                  }}
-                                  className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                                  title={isCoachSpeaking ? 'Stop Voice' : 'Listen'}
-                                  aria-label="Listen to Coach"
-                                >
-                                  {isCoachSpeaking ? (
-                                    <VolumeX size={13} />
-                                  ) : (
-                                    <Volume2 size={13} />
-                                  )}
-                                </button>
-
-                                {hasExpandable && (
-                                  <span
-                                    className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500"
-                                    aria-label={coachExpanded ? 'Collapse' : 'Expand'}
-                                  >
-                                    {coachExpanded ? (
-                                      <ChevronUp size={15} />
-                                    ) : (
-                                      <ChevronDown size={15} />
-                                    )}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-
-                            {/* Layer 2: One short sentence + optional concise Best was ... */}
-                            <p
-                              className={`mt-0.5 text-xs text-[#3C3935] leading-snug ${
-                                coachExpanded ? '' : 'line-clamp-2'
-                              }`}
-                            >
-                              {coachDisplay.body}
-                            </p>
-
-                            {(bestReasonText || (!coachExpanded && hasExpandable)) && (
-                              <div className="mt-0.5 flex items-center justify-between gap-2 text-xs leading-snug">
-                                <span className="truncate font-medium text-[#5A5651]">
-                                  {bestReasonText || ''}
-                                </span>
-                                {!coachExpanded && hasExpandable && (
-                                  <span className="shrink-0 font-semibold text-[#5C8B32]">
-                                    Show more
-                                  </span>
-                                )}
-                              </div>
-                            )}
-
-                            {/* Layer 3: Expanded Details (Eval drop in tiny grey text, story, continuation line) */}
-                            {coachExpanded && (
-                              <div className="mt-2 border-t border-slate-200 pt-2 space-y-1.5">
-                                <div className="text-[11px] font-mono text-slate-500 tabular-nums">
-                                  {evalSummaryText}
-                                </div>
-                                {currentMove.coachDetails && (
-                                  <p className="text-xs text-[#4A4743] leading-snug">
-                                    {currentMove.coachDetails}
-                                  </p>
-                                )}
-                                {hasBestLine && (
-                                  <div className="flex items-center justify-between gap-2 pt-0.5">
-                                    <span className="truncate font-mono text-[11px] text-slate-600">
-                                      Line: {currentMove.bestLineSan.slice(0, 5).join(' ')}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleShowLine();
-                                      }}
-                                      className="shrink-0 text-[11px] font-bold text-[#5C8B32] hover:underline"
-                                    >
-                                      Show line
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })()
-                    ) : (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs sm:text-sm font-semibold text-[#262421]">
-                          Tap Next to start reviewing with {activeCoach.name}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* CHESSBOARD STAGE (Row 2 below Coach on mobile, Left Column on desktop; automatically fits 1:1 square without clipping or overlap) */}
-        <div
-          className={
-            mode === 'review'
-              ? 'relative z-10 flex min-h-0 h-full w-full flex-col items-center justify-center lg:col-start-1 lg:row-start-1 lg:row-span-3'
-              : 'relative z-10 flex shrink-0 lg:flex-1 lg:min-w-0 flex-col items-center justify-start lg:justify-center'
-          }
-        >
-          <div
-            className={`flex items-stretch gap-1.5 w-full ${
-              mode === 'review'
-                ? coachExpanded
-                  ? 'max-w-[min(100vw,calc(100dvh-385px))] lg:max-w-[min(100%,calc(100dvh-145px))]'
-                  : 'max-w-[min(100vw,calc(100dvh-260px))] lg:max-w-[min(100%,calc(100dvh-145px))]'
-                : 'max-w-[min(100vw,48dvh)] lg:max-w-[min(100%,calc(100dvh-145px))]'
-            }`}
-          >
+      {/* Main Stage: 2-col on Desktop (Left = locked Board, Right = Coach / Moves panel); Mobile = Board on top, Coach panel below */}
+      <main className="mx-auto w-full max-w-6xl flex-1 min-h-0 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_440px] lg:gap-6 lg:px-6 lg:py-3 content-start lg:content-stretch">
+        {/* LOCKED CHESSBOARD CONTAINER (Never resizes, flex-shrink-0, aspect-square, completely separated from Coach height) */}
+        <div className="relative z-10 shrink-0 w-full flex flex-col items-center justify-center py-1 lg:py-0 lg:col-start-1 lg:row-start-1 lg:h-full">
+          <div className="flex items-stretch gap-1.5 shrink-0 w-[min(90vw,calc(100dvh-160px))] lg:w-[min(100%,calc(100dvh-150px))]">
             {settings.evalBarLocation === 'left' && (
               <EvalBar
                 evaluation={activeEvaluation}
@@ -1422,7 +1186,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
               />
             )}
 
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 aspect-square">
               <ChessBoard
                 fen={activeBoardFen}
                 flipped={flipped}
@@ -1441,10 +1205,18 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
                   !retryState?.active &&
                   !linePreview?.active &&
                   currentMove
-                    ? currentMove.classification
+                    ? bestPreview?.active
+                      ? bestPreview.phase === 'played'
+                        ? 'best'
+                        : null
+                      : currentMove.classification
                     : null
                 }
-                classificationSquare={currentMove?.to ?? null}
+                classificationSquare={
+                  bestPreview?.active
+                    ? bestPreview.lastMove?.to ?? null
+                    : currentMove?.to ?? null
+                }
                 arrows={boardArrows}
                 boardBubble={boardBubble}
                 allowMoves={mode === 'analysis' || Boolean(retryState?.active)}
@@ -1455,15 +1227,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
           </div>
 
           {settings.evalBarLocation === 'bottom' && (
-            <div
-              className={`shrink-0 w-full pt-1 ${
-                mode === 'review'
-                  ? coachExpanded
-                    ? 'max-w-[min(100vw,calc(100dvh-385px))] lg:max-w-[min(100%,calc(100dvh-145px))]'
-                    : 'max-w-[min(100vw,calc(100dvh-260px))] lg:max-w-[min(100%,calc(100dvh-145px))]'
-                  : 'max-w-[min(100vw,48dvh)] lg:max-w-[min(100%,calc(100dvh-145px))]'
-              }`}
-            >
+            <div className="shrink-0 w-[min(90vw,calc(100dvh-160px))] lg:w-[min(100%,calc(100dvh-150px))] pt-1">
               <EvalBar
                 evaluation={activeEvaluation}
                 flipped={flipped}
@@ -1474,177 +1238,480 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
           )}
         </div>
 
-        {/* REVIEW MODE: 3. HORIZONTAL MOVE STRIP (Below board on mobile, middle of right panel on desktop) */}
-        {mode === 'review' && (
-          <div className="shrink-0 w-full max-w-2xl mx-auto lg:max-w-none lg:col-start-2 lg:row-start-2 flex items-center bg-[#262421] lg:bg-[#211F1C] border-t border-white/6 lg:border-x lg:border-white/8 px-1 py-1">
-            <button
-              type="button"
-              onClick={() => {
-                if (linePreview?.active) {
-                  setMoveAnim((prev) => ({ animate: false, key: prev.key + 1 }));
-                  setLinePreview(null);
-                } else {
-                  goToPly(currentPly - 1, true, false);
-                }
-              }}
-              disabled={currentPly === 0 && !linePreview?.active}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-white/5 disabled:opacity-30"
-              aria-label="Previous Move"
-            >
-              <ChevronLeft size={20} />
-            </button>
-
-            <div
-              ref={moveStripRef}
-              className="flex flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5 text-xs font-mono tabular-nums [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {game.openingName && game.openingName !== 'Unclassified Opening' && (
-                <button
-                  type="button"
-                  data-ply="0"
-                  onClick={() => goToPly(0, false, false)}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-sans transition-colors ${
-                    currentPly === 0
-                      ? 'bg-[#484541] border border-white/20 text-white font-semibold'
-                      : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
-                  }`}
-                  title={`${game.eco} · ${game.openingName}`}
-                >
-                  <ClassificationCircleIcon type="book" size={14} />
-                  <span className="max-w-[170px] truncate">{game.openingName}</span>
-                </button>
-              )}
-
-              {game.moves.map((m) => {
-                const isActive = m.ply === currentPly;
-                const showFlag =
-                  isActive ||
-                  (isSideHighlighted(m.color) &&
-                    (m.classification === 'brilliant' ||
-                      m.classification === 'great' ||
-                      m.classification === 'mistake' ||
-                      m.classification === 'miss' ||
-                      m.classification === 'blunder' ||
-                      m.classification === 'book'));
-
-                return (
-                  <React.Fragment key={m.ply}>
-                    {m.color === 'w' && (
-                      <span className="text-slate-500 pl-1 select-none shrink-0">
-                        {m.moveNumber}.
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      data-ply={m.ply}
-                      onClick={() => goToPly(m.ply, true, m.ply > currentPly)}
-                      className={`flex shrink-0 items-center gap-1 rounded-md px-2 py-1 transition-colors ${
-                        isActive
-                          ? 'bg-[#484541] border border-white/20 text-white font-bold'
-                          : 'text-slate-300 hover:bg-white/5'
-                      }`}
-                    >
-                      {showFlag && (
-                        <ClassificationCircleIcon
-                          type={m.classification}
-                          size={15}
-                        />
-                      )}
-                      <span>{m.san}</span>
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => goToPly(currentPly + 1, true, true)}
-              disabled={currentPly >= game.moves.length}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-white/5 disabled:opacity-30"
-              aria-label="Next Move"
-            >
-              <ChevronRight size={20} />
-            </button>
-          </div>
-        )}
-
-        {/* REVIEW MODE: 4. BOTTOM 4-ACTION BAR (Show | Best | Retry | Next) */}
-        {mode === 'review' && (
-          <div className="shrink-0 w-full max-w-2xl mx-auto lg:max-w-none lg:col-start-2 lg:row-start-3 grid grid-cols-[1fr_1fr_1fr_1.7fr] items-center gap-1.5 bg-[#211F1C] border-t border-white/6 lg:border-b lg:border-x lg:border-white/8 lg:rounded-b-2xl px-2.5 py-2 pb-safe">
-            <button
-              type="button"
-              disabled={!currentMove}
-              onClick={handleShowLine}
-              className={`flex h-11 sm:h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition-colors disabled:opacity-35 ${
-                linePreview?.active
-                  ? 'bg-white/10 text-[#81B64C]'
-                  : 'text-slate-300 hover:bg-white/5'
-              }`}
-            >
-              <Flag size={16} />
-              <span>{linePreview?.active ? 'Stop' : 'Show'}</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={!currentMove}
-              onClick={() => {
-                setForcedReveal(true);
-                setRoutineCleared(false);
-                setPeekBest((v) => !v);
-              }}
-              className={`flex h-11 sm:h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition-colors disabled:opacity-35 ${
-                peekBest || settings.showBestMoves
-                  ? 'bg-white/10 text-[#81B64C]'
-                  : 'text-slate-300 hover:bg-white/5'
-              }`}
-            >
-              <Star size={16} />
-              <span>Best</span>
-            </button>
-
-            {showRetryButton ? (
+        {mode === 'review' ? (
+          /* RIGHT PANEL (Desktop) / BELOW BOARD (Mobile): Move Strip -> Fixed-Height Scrollable Coach Box -> Controls */
+          <div className="w-full max-w-2xl mx-auto lg:max-w-none lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:bg-[#211F1C] lg:rounded-2xl lg:border lg:border-white/8 lg:overflow-hidden lg:flex lg:flex-col">
+            {/* HORIZONTAL MOVE STRIP (Directly below board on mobile; middle on desktop) */}
+            <div className="shrink-0 lg:order-2 flex items-center bg-[#262421] lg:bg-[#211F1C] border-y border-white/6 lg:border-b-0 px-1 py-1">
               <button
                 type="button"
-                onClick={handleStartRetry}
-                className={`flex h-11 sm:h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition-colors ${
-                  retryState?.active
-                    ? 'bg-white/10 text-[#E5A93C]'
+                onClick={() => {
+                  if (linePreview?.active) {
+                    setMoveAnim((prev) => ({ animate: false, key: prev.key + 1 }));
+                    setLinePreview(null);
+                  } else {
+                    goToPly(currentPly - 1, true, false);
+                  }
+                }}
+                disabled={currentPly === 0 && !linePreview?.active}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-white/5 disabled:opacity-30"
+                aria-label="Previous Move"
+              >
+                <ChevronLeft size={20} />
+              </button>
+
+              <div
+                ref={moveStripRef}
+                className="flex flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5 text-xs font-mono tabular-nums [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {game.openingName && game.openingName !== 'Unclassified Opening' && (
+                  <button
+                    type="button"
+                    data-ply="0"
+                    onClick={() => goToPly(0, false, false)}
+                    className={`flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-sans transition-colors ${
+                      currentPly === 0
+                        ? 'bg-[#484541] border border-white/20 text-white font-semibold'
+                        : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                    }`}
+                    title={`${game.eco} · ${game.openingName}`}
+                  >
+                    <ClassificationCircleIcon type="book" size={14} />
+                    <span className="max-w-[170px] truncate">{game.openingName}</span>
+                  </button>
+                )}
+
+                {game.moves.map((m) => {
+                  const isActive = m.ply === currentPly;
+                  const showFlag =
+                    isActive ||
+                    (isSideHighlighted(m.color) &&
+                      (m.classification === 'brilliant' ||
+                        m.classification === 'great' ||
+                        m.classification === 'mistake' ||
+                        m.classification === 'miss' ||
+                        m.classification === 'blunder' ||
+                        m.classification === 'book'));
+
+                  return (
+                    <React.Fragment key={m.ply}>
+                      {m.color === 'w' && (
+                        <span className="text-slate-500 pl-1 select-none shrink-0">
+                          {m.moveNumber}.
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        data-ply={m.ply}
+                        onClick={() => goToPly(m.ply, true, m.ply > currentPly)}
+                        className={`flex shrink-0 items-center gap-1 rounded-md px-2 py-1 transition-colors ${
+                          isActive
+                            ? 'bg-[#484541] border border-white/20 text-white font-bold'
+                            : 'text-slate-300 hover:bg-white/5'
+                        }`}
+                      >
+                        {showFlag && (
+                          <ClassificationCircleIcon
+                            type={m.classification}
+                            size={15}
+                          />
+                        )}
+                        <span>{m.san}</span>
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => goToPly(currentPly + 1, true, true)}
+                disabled={currentPly >= game.moves.length}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-white/5 disabled:opacity-30"
+                aria-label="Next Move"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+
+            {/* LOCKED COACH PANEL (h-[280px] fixed on mobile, flex-1 fixed on desktop; Coach box is a fixed window that NEVER resizes, only internal text scrolls) */}
+            <div className="h-[280px] shrink-0 lg:h-auto lg:flex-1 lg:min-h-0 lg:order-1 flex flex-col px-2.5 py-2 lg:p-3.5 overflow-hidden">
+              {retryState?.active ? (
+                <div className="flex items-start gap-2.5 h-full min-h-0">
+                  {settings.showCoachAvatar && (
+                    <CoachAvatar
+                      coachId={settings.coachId}
+                      size="bust"
+                      isSpeaking={false}
+                    />
+                  )}
+                  <div className="flex-1 min-w-0 h-full rounded-2xl bg-white px-3.5 py-2.5 text-[#262421] shadow-md overflow-y-auto flex flex-col">
+                    <div className="flex items-center justify-between gap-2 shrink-0">
+                      <span className="text-xs font-bold text-[#E6912C]">
+                        {retryState.status === 'correct' ? 'Correct!' : 'Retry Key Move'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRetryState(null);
+                          setBoardBubble(null);
+                        }}
+                        className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+                      >
+                        Exit
+                      </button>
+                    </div>
+                    <p className="mt-1 text-xs sm:text-sm font-semibold text-[#262421]">
+                      {retryState.feedback}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-start gap-2.5 h-full min-h-0">
+                  {settings.showCoachAvatar && (
+                    <button
+                      type="button"
+                      onClick={() => setShowCoachPicker((v) => !v)}
+                      className="shrink-0 focus:outline-none"
+                      title="Switch Virtual Coach"
+                    >
+                      <CoachAvatar
+                        coachId={settings.coachId}
+                        size="bust"
+                        isSpeaking={isCoachSpeaking}
+                      />
+                    </button>
+                  )}
+
+                  {showCoachPicker ? (
+                    <div className="flex-1 min-w-0 h-full rounded-2xl bg-[#312E2B] p-2.5 border border-white/10 shadow-md overflow-y-auto flex flex-col">
+                      <div className="flex items-center justify-between px-1 pb-2 shrink-0">
+                        <span className="text-[11px] font-semibold text-slate-300">
+                          Choose Coach
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowCoachPicker(false)}
+                          className="text-[11px] font-semibold text-slate-400 hover:text-white"
+                        >
+                          Done
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {COACH_LIST.map((coach) => (
+                          <button
+                            key={coach.id}
+                            type="button"
+                            onClick={() => {
+                              onUpdateSettings({ coachId: coach.id });
+                              setShowCoachPicker(false);
+                            }}
+                            className={`flex flex-col items-center gap-1 rounded-lg p-1.5 text-center ${
+                              coach.id === settings.coachId
+                                ? 'bg-[#81B64C]/20 ring-1 ring-[#81B64C]'
+                                : 'hover:bg-white/5'
+                            }`}
+                          >
+                            <CoachAvatar coachId={coach.id} size="sm" />
+                            <span className="truncate w-full text-[10px] font-semibold text-white">
+                              {coach.name.replace('Coach ', '')}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : frozenCoach ? (
+                    <div
+                      className={`flex-1 min-w-0 h-full rounded-2xl bg-white px-3.5 py-2.5 text-[#262421] shadow-md overflow-y-auto flex flex-col transition-opacity duration-100 ${
+                        coachSwappingOut ? 'opacity-0' : 'opacity-80'
+                      }`}
+                    >
+                      {frozenCoach.isEmptyStart ? (
+                        <span className="text-xs sm:text-sm font-semibold text-[#262421]">
+                          {frozenCoach.headline}
+                        </span>
+                      ) : (
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 min-w-0">
+                            {frozenCoach.classification && (
+                              <ClassificationCircleIcon
+                                type={frozenCoach.classification}
+                                size={20}
+                              />
+                            )}
+                            <span className="truncate text-sm font-bold text-[#262421]">
+                              {frozenCoach.headline}
+                            </span>
+                          </div>
+                          {frozenCoach.body && (
+                            <p className="text-xs text-[#4A4743] leading-snug">
+                              {frozenCoach.body}
+                            </p>
+                          )}
+                          {frozenCoach.bestReason && (
+                            <p className="text-xs font-medium text-[#5A5651] leading-snug">
+                              {frozenCoach.bestReason}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex-1 min-w-0 h-full rounded-2xl bg-white px-3.5 py-2.5 text-[#262421] shadow-md overflow-y-auto flex flex-col">
+                      {linePreview?.active && currentMove ? (
+                        <div className="flex items-center justify-between gap-2 shrink-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <ClassificationCircleIcon type="best" size={20} />
+                            <span className="truncate text-sm font-bold text-[#262421]">
+                              Best line: {linePreview.movesSan.join(' ')}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMoveAnim((prev) => ({ animate: false, key: prev.key + 1 }));
+                              setLinePreview(null);
+                            }}
+                            className="shrink-0 rounded-md bg-[#EFEFEF] px-2 py-0.5 text-xs font-bold text-[#262421] hover:bg-slate-200"
+                          >
+                            Back
+                          </button>
+                        </div>
+                      ) : currentMove && coachDisplay ? (
+                        (() => {
+                          const isSuboptimal =
+                            currentMove.classification === 'inaccuracy' ||
+                            currentMove.classification === 'mistake' ||
+                            currentMove.classification === 'miss' ||
+                            currentMove.classification === 'blunder';
+                          const fallbackBestReason =
+                            isSuboptimal &&
+                            currentMove.bestMoveSan &&
+                            currentMove.bestMoveSan !== currentMove.san
+                              ? `Best was ${currentMove.bestMoveSan}.`
+                              : undefined;
+                          const bestReasonText =
+                            currentMove.coachBestReason || fallbackBestReason;
+                          const evalSummaryText =
+                            currentMove.coachEvalSummary ||
+                            `Eval: ${formatEvalOneDecimal(currentMove.evalBefore)} → ${formatEvalOneDecimal(currentMove.evalAfter)}`;
+                          const hasBestLine =
+                            currentMove.bestLineSan.length > 0 &&
+                            currentMove.classification !== 'book';
+                          const hasExpandable = Boolean(
+                            isSuboptimal ||
+                              currentMove.coachDetails ||
+                              hasBestLine ||
+                              evalSummaryText
+                          );
+
+                          return (
+                            <div className="flex flex-col min-h-0">
+                              {/* Layer 1: Headline (1 line, zero numbers) */}
+                              <div className="flex items-center justify-between gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (hasExpandable) setCoachExpanded((v) => !v);
+                                  }}
+                                  className="flex items-center gap-2 min-w-0 text-left focus:outline-none"
+                                >
+                                  <ClassificationCircleIcon
+                                    type={currentMove.classification}
+                                    size={20}
+                                  />
+                                  <span className="truncate text-sm font-bold text-[#262421]">
+                                    {coachDisplay.headline}
+                                  </span>
+                                </button>
+
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (isCoachSpeaking) {
+                                        stopCoachSpeech();
+                                        setIsCoachSpeaking(false);
+                                      } else {
+                                        speakCoachMessage(
+                                          `${coachDisplay.headline}. ${coachDisplay.body}${
+                                            bestReasonText ? ` ${bestReasonText}` : ''
+                                          }`,
+                                          settings.coachId,
+                                          {
+                                            onStart: () => setIsCoachSpeaking(true),
+                                            onEnd: () => setIsCoachSpeaking(false),
+                                          }
+                                        );
+                                      }
+                                    }}
+                                    className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                                    title={isCoachSpeaking ? 'Stop Voice' : 'Listen'}
+                                    aria-label="Listen to Coach"
+                                  >
+                                    {isCoachSpeaking ? (
+                                      <VolumeX size={13} />
+                                    ) : (
+                                      <Volume2 size={13} />
+                                    )}
+                                  </button>
+
+                                  {hasExpandable && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setCoachExpanded((v) => !v)}
+                                      className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
+                                      aria-label={coachExpanded ? 'Collapse' : 'Expand'}
+                                    >
+                                      {coachExpanded ? (
+                                        <ChevronUp size={15} />
+                                      ) : (
+                                        <ChevronDown size={15} />
+                                      )}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Layer 2: One short sentence + optional concise Best was ... */}
+                              <p
+                                className={`mt-1 text-xs sm:text-[13px] text-[#3C3935] leading-snug ${
+                                  coachExpanded ? '' : 'line-clamp-2'
+                                }`}
+                              >
+                                {coachDisplay.body}
+                              </p>
+
+                              {(bestReasonText || hasExpandable) && (
+                                <div className="mt-1 flex items-center justify-between gap-2 text-xs leading-snug">
+                                  <span className="truncate font-medium text-[#5A5651]">
+                                    {bestReasonText || ''}
+                                  </span>
+                                  {hasExpandable && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setCoachExpanded((v) => !v)}
+                                      className="shrink-0 font-semibold text-[#5C8B32] hover:underline"
+                                    >
+                                      {coachExpanded ? 'Show less' : 'Show more'}
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+
+                              {/* Layer 3: Expanded Details inside the fixed scrollable box (Eval drop, story, continuation line) */}
+                              {coachExpanded && (
+                                <div className="mt-2.5 border-t border-slate-200 pt-2 space-y-2 pb-1">
+                                  <div className="text-[11px] font-mono text-slate-500 tabular-nums">
+                                    {evalSummaryText}
+                                  </div>
+                                  {currentMove.coachDetails && (
+                                    <p className="text-xs text-[#4A4743] leading-relaxed">
+                                      {currentMove.coachDetails}
+                                    </p>
+                                  )}
+                                  {hasBestLine && (
+                                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                                      <span className="truncate font-mono text-[11px] text-slate-600">
+                                        Line: {currentMove.bestLineSan.slice(0, 5).join(' ')}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={handleShowLine}
+                                        className="shrink-0 text-[11px] font-bold text-[#5C8B32] hover:underline"
+                                      >
+                                        Show line
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()
+                      ) : (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs sm:text-sm font-semibold text-[#262421]">
+                            Tap Next to start reviewing with {activeCoach.name}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* BOTTOM 4-ACTION BAR: Show | Best | Retry | Next (Sticky bottom on mobile, bottom of right panel on desktop) */}
+            <div className="sticky bottom-0 z-20 lg:static shrink-0 lg:order-3 grid grid-cols-[1fr_1fr_1fr_1.7fr] items-center gap-1.5 bg-[#211F1C] border-t border-white/6 px-2.5 py-2 pb-safe">
+              <button
+                type="button"
+                disabled={!currentMove}
+                onClick={handleShowLine}
+                className={`flex h-11 sm:h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition-colors disabled:opacity-35 ${
+                  linePreview?.active
+                    ? 'bg-white/10 text-[#81B64C]'
                     : 'text-slate-300 hover:bg-white/5'
                 }`}
               >
-                <RotateCcw size={16} />
-                <span>Retry</span>
+                <Flag size={16} />
+                <span>{linePreview?.active ? 'Stop' : 'Show'}</span>
               </button>
-            ) : (
-              <div aria-hidden="true" />
-            )}
 
-            {isAtEndOfGame ? (
               <button
                 type="button"
-                onClick={() => setShowEndScreen(true)}
-                className="flex h-11 sm:h-12 items-center justify-center gap-1.5 rounded-xl bg-[#81B64C] text-base font-bold text-white shadow-md hover:bg-[#91C85A] active:scale-[0.98] transition-all"
+                disabled={!currentMove}
+                onClick={handlePlayBestMove}
+                className={`flex h-11 sm:h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition-colors disabled:opacity-35 ${
+                  bestPreview?.active
+                    ? 'bg-white/10 text-[#81B64C]'
+                    : 'text-slate-300 hover:bg-white/5'
+                }`}
               >
-                <Trophy size={16} />
-                <span>Summary</span>
+                <Star size={16} />
+                <span>Best</span>
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={jumpNextKeyMove}
-                className="flex h-11 sm:h-12 items-center justify-center rounded-xl bg-[#81B64C] text-base font-bold text-white shadow-md hover:bg-[#91C85A] active:scale-[0.98] transition-all"
-              >
-                Next
-              </button>
-            )}
+
+              {showRetryButton ? (
+                <button
+                  type="button"
+                  onClick={handleStartRetry}
+                  className={`flex h-11 sm:h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition-colors ${
+                    retryState?.active
+                      ? 'bg-white/10 text-[#E5A93C]'
+                      : 'text-slate-300 hover:bg-white/5'
+                  }`}
+                >
+                  <RotateCcw size={16} />
+                  <span>Retry</span>
+                </button>
+              ) : (
+                <div aria-hidden="true" />
+              )}
+
+              {isAtEndOfGame ? (
+                <button
+                  type="button"
+                  onClick={() => setShowEndScreen(true)}
+                  className="flex h-11 sm:h-12 items-center justify-center gap-1.5 rounded-xl bg-[#81B64C] text-base font-bold text-white shadow-md hover:bg-[#91C85A] active:scale-[0.98] transition-all"
+                >
+                  <Trophy size={16} />
+                  <span>Summary</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={jumpNextKeyMove}
+                  className="flex h-11 sm:h-12 items-center justify-center rounded-xl bg-[#81B64C] text-base font-bold text-white shadow-md hover:bg-[#91C85A] active:scale-[0.98] transition-all"
+                >
+                  Next
+                </button>
+              )}
+            </div>
           </div>
-        )}
-
-        {/* MODE B: SELF ANALYSIS (Side panel on desktop / below board on mobile) */}
-        {mode === 'analysis' && (
-          <div className="flex flex-1 min-h-0 flex-col justify-between w-full max-w-2xl mx-auto lg:mx-0 lg:w-[400px] xl:w-[430px] lg:flex-none bg-[#211F1C] border-t lg:border lg:border-white/8 lg:rounded-2xl px-3 py-2.5 pb-safe space-y-2 overflow-hidden">
+        ) : (
+          /* MODE B: SELF ANALYSIS (Side panel on desktop / below board on mobile) */
+          <div className="h-[300px] shrink-0 lg:h-full lg:min-h-0 flex flex-col justify-between w-full max-w-2xl mx-auto lg:max-w-none lg:col-start-2 lg:row-start-1 bg-[#211F1C] border-t lg:border lg:border-white/8 lg:rounded-2xl px-3 py-2.5 pb-safe space-y-2 overflow-hidden">
             <div className="flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-extrabold font-mono tabular-nums text-white">

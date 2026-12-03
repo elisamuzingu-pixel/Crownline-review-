@@ -467,8 +467,6 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
       pieces: initial.pieces,
       nextId: initial.nextId,
       slideActive: false,
-      capturedAnim: null as (CapturedPieceAnim & { key: number }) | null,
-      captureCounter: 0,
     };
   });
 
@@ -483,9 +481,6 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
       allowSlide,
       boardState.nextId
     );
-    const nextCapCounter = res.captured
-      ? boardState.captureCounter + 1
-      : boardState.captureCounter;
 
     setBoardState({
       fen,
@@ -493,25 +488,12 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
       pieces: res.pieces,
       nextId: res.nextId,
       slideActive: res.isSingleMove,
-      capturedAnim: res.captured ? { ...res.captured, key: nextCapCounter } : null,
-      captureCounter: nextCapCounter,
     });
   }
 
   useEffect(() => {
     dragDropSnapRef.current = false;
   }, [fen]);
-
-  useEffect(() => {
-    if (!boardState.capturedAnim) return;
-    const capKey = boardState.capturedAnim.key;
-    const timer = window.setTimeout(() => {
-      setBoardState((prev) =>
-        prev.capturedAnim?.key === capKey ? { ...prev, capturedAnim: null } : prev
-      );
-    }, 240);
-    return () => window.clearTimeout(timer);
-  }, [boardState.capturedAnim]);
 
   const checkSquare = useMemo(() => {
     if (!chess.inCheck()) return null;
@@ -715,7 +697,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
             const headLen = Math.max(30, shaftWidth * 2.25);
             const headHalf = Math.max(21, shaftWidth * 1.48);
 
-            const tailDist = 10;
+            const tailDist = 12;
             const stopBeforeCenter = Math.min(28, len * 0.28);
             const tipDist = Math.max(tailDist + headLen + 6, len - stopBeforeCenter);
             const baseDist = tipDist - headLen;
@@ -729,7 +711,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
 
             const pathD = [
               `M ${sx + px * halfW} ${sy + py * halfW}`,
-              `A ${halfW} ${halfW} 0 0 0 ${sx - px * halfW} ${sy - py * halfW}`,
+              `L ${sx - px * halfW} ${sy - py * halfW}`,
               `L ${bx - px * halfW} ${by - py * halfW}`,
               `L ${bx - px * headHalf} ${by - py * headHalf}`,
               `L ${tx} ${ty}`,
@@ -752,28 +734,6 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
 
       {/* Layer z-20: Persistent GPU-Transformed Piece Sprites (CSS translate3d + transition) */}
       <div className="pointer-events-none absolute inset-0 z-20">
-        {boardState.capturedAnim && (() => {
-          const capPos = squareToGridPos(boardState.capturedAnim.square, flipped);
-          return (
-            <div
-              key={`cap-${boardState.capturedAnim.key}`}
-              className="animate-capture-pop absolute top-0 left-0 flex items-center justify-center"
-              style={{
-                width: '12.5%',
-                height: '12.5%',
-                transform: `translate3d(${capPos.col * 100}%, ${capPos.row * 100}%, 0)`,
-              }}
-            >
-              <div className="h-[84%] w-[84%]">
-                <ChessPieceSvg
-                  type={boardState.capturedAnim.type}
-                  color={boardState.capturedAnim.color}
-                />
-              </div>
-            </div>
-          );
-        })()}
-
         {boardState.pieces.map((p) => {
           const pos = squareToGridPos(p.square, flipped);
           const isDragged = Boolean(dragState?.started && dragState.from === p.square);
