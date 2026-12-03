@@ -1,0 +1,1324 @@
+Chess Game Review
+
+Here's everything inside it:
+
+1. Highlights Screen (first thing you see)
+
+- *Accuracy Score* — 0 to 100 for you and your opponent. How close you played to the engine. 50-95 is normal, 100 is perfect
+- *Estimated Rating for that game* — How strong you played _that_ game, not your real rating
+- *Game Summary* — Win/loss, opening name, total moves, time used
+- *Counts* — How many Brilliant / Great / Best / Mistakes / Blunders each side made
+
+2. Move Classification — Every single move gets a label
+Label	What it means
+**Brilliant**	Best move AND hard to find, usually a sacrifice that works
+**Great**	A move that completely changed the game, only good move
+**Best**	Engine's #1 choice
+**Excellent**	Almost as good as Best
+**Good**	Decent move, not best
+**Book**	Normal opening theory move
+**Inaccuracy**	Weak move, small loss
+**Mistake**	Bad move, position gets worse right away
+**Miss**	You missed a tactic / missed a chance to punish opponent
+**Blunder**	Very bad, loses material or the game
+
+1. Virtual Coach:
+- *Walks you through Key Moves only* — Not every move, just the turning points. Like "last book move, your brilliant move, your blunder, your missed win"
+- *Explains WHY in plain English* — Not just "+2.3". It says "This loses material", "This misses checkmate in 2", "This damages your pawn structure"
+- *Shows Best Line on board* — Coach plays out what you _should_ have played
+- *Coach Voice* — Can read the review out loud so you just watch the board. You can pick a different coach avatar
+- *Coach Explanations on EVERY move* — Diamond only. Free/Platinum only get explanations on key moves
+
+4. Retry Key Moves
+
+My favorite feature.
+
+If you blundered, you get a *Retry* button. It puts you back in that position and lets you try again to find the better move.
+
+If you pick wrong again, coach tells you why it's wrong. If you find it, it recalculates your accuracy — like "your accuracy would have been 82 instead of 71 if you found this".
+
+Turns review into practice.
+
+5. Evaluation Graph + Evaluation Bar
+
+- *Graph* — A line showing who was winning move-by-move. You can see exactly where the game swung.
+- *Bar* — Live bar on the side of the board. +3.00 = White is up a piece, -3.00 = Black is up a piece, 0.00 = equal. Mate in X shows as #.
+
+- 6. Engine Lines
+
+- *Top 3 Engine Lines* — Shows the best 3 moves Stockfish suggests in any position
+- *Best Move Button* — Tap "Best" to reveal engine's top move
+- *Show Arrows* — Arrows on board for best moves
+- *Self Analysis* — Jump from Game Review into free analysis board, try your own moves, play vs Bot from any position
+
+7. Settings 
+
+- Show / Hide Coach Avatar
+- Coach Voice on/off
+- Show Best Moves on/off
+- Show Arrows on/off
+- Eval Bar location
+- Engine Strength — Higher = deeper analysis but slower. 
+-
+
+UI
+
+### Top Bar (very top of screen)
+
+- *Back arrow (<)*: Leaves Game Review, goes back to game list / home. Your review is saved, you can re-enter.
+- *Game info*: "You vs Opponent - 10 min Rapid" — small text in center. Tap it to see game details.
+- *Magnifying glass icon* (top right): *Self Analysis*. This is NOT Game Review. It opens the free engine analysis board where you can drag pieces, see eval bar, engine lines, suggestion arrows. This is where you explore freely.
+- *Cog wheel / Gear icon* (top right, next to magnifying glass): *Game Review Settings*. This controls everything in Review mode. ffba
+
+### Settings inside Cog Wheel
+
+Tap cog > you get:
+
+- *Voice*: Turn Coach voice on/off. If off, Coach feedback still shows as text.
+- *Skills*: Show/hide Skills. If off, you won't earn new Skill points.
+- *Show Coach Avatar*: Show/hide the Coach character (the cartoon coach that talks). Feedback still works if hidden.
+- *Show Best Moves*: Show the best move arrow on board as you review. If OFF, the best move is hidden until you tap 'Best' button. This is the setting most people miss — if you don't see green arrows, this is OFF.
+- *Eval Bar Location*: Choose where eval bar appears (left side of board, or below board).
+- *Chess Engine*: Which engine analyzes (Stockfish is default).
+- *Strength*: Depth of analysis. Higher = deeper but slower. Higher levels are Diamond-only. ffba
+
+In *Self Analysis* mode, tapping cog gives you different options: enable/disable eval bar, engine lines, suggestion arrows, move feedback. ffba
+
+### Middle: Board + Players
+
+- *Opponent card (top)*: Name, rating, flag, captured pieces, clock (frozen at that move).
+- *Board (center)*: Big board. You can tap pieces, but in Review mode you CANNOT drag to make a move — you have to use the buttons below. Dragging only works in Self Analysis.
+- *Your card (bottom)*: Your name, rating, captured pieces.
+- *Eval Bar*: Thin vertical bar on left side of board (or horizontal below board if you changed setting). White = White winning, Black = Black winning. The number like `+0.8` or `-2.1` is the engine eval at that position.
+
+### Coach Box (right below board)
+
+This is the main feedback area. It changes per move.
+
+- *Coach Avatar* (if enabled): Cartoon coach face, with a speech bubble.
+- *Text*: e.g. "Qh5 is a Blunder! Nf3 would have kept your advantage."
+- *Move classification icon*: Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Blunder, Miss. ffba
+
+Brilliant = best move and tricky to find. Great = changed course of game. Best = engine's top choice. Excellent = almost as good as Best. Good = decent but not best. Book = conventional opening move. Inaccuracy = weak. Mistake = bad, immediately worsens position. Blunder = very bad, loses material/game. Miss = missed tactical opportunity. ffba
+
+### Bottom Controls — The 3 main buttons
+
+Here's how you can use the options at the bottom of your screen: Show / Best / Retry" 
+
+This is the part that confuses everyone:
+
+- *Show*: Shows you the Coach explanation for this move. If you are on a blunder, it reveals why it was bad. Tap it to reveal.
+- *Best*: Reveals the engine's best move arrow on the board. Use this if you have "Show Best Moves" OFF in settings and want to peek. If Show Best Moves is ON, you don't need this — arrow is already there.
+- *Retry*: This is the interactive part. It lets you try the position again. Board resets to _before_ the move, and you have to find the correct move yourself. If you play the right move, it says "Correct!" and moves on. If you play wrong, it lets you try again. This is how you actually practice, not just watch.
+
+Below those 3 buttons:
+- *Next / Previous arrows* (< >): Go to next key moment / previous key moment. Not next move — next _important_ move. So tapping Next might skip 5 Good moves and jump straight to the next Mistake.
+- *Play button (▶)*: Auto-plays the game from current position forward.
+
+### Bottom: Move List
+
+Scrollable list at very bottom.
+
+- Each move has: Move number, White move, Black move, and icon (??,?,!, etc.)
+- *Tap any move* to jump to that position.
+- *Swipe left/right* on the move list to go forward/back one move.
+
+In Self Analysis mode, there's an extra button:
+- *Options* (bottom-left): Reset analysis, Flip board, Share analysis, Finish vs Bot. ffba
+
+### End Screen — After you finish Review
+
+When you tap through to the end:
+
+- *Accuracy %*: Your accuracy vs opponent's accuracy. E.g. 81.7% vs 86.0% — this is what shows in most screen recordings of Game Review.
+- *Estimated Rating* estimates what rating you played like in this game (e.g. played like 2250, 2400).
+- *Opening / Middlegame / Endgame scores*: Separate accuracy for each phase.
+- *Stats*: Brilliant count, Great count, Blunders, Mistakes, etc.
+- ,
+
+### Quick map: What to tap for what you want
+
+- *I want to just watch why I blundered*: Tap blunder in move list > Tap *Show* > Tap *Best*
+- *I want to practice finding the move*: Tap blunder > Tap *Retry* > Try to find it yourself
+- *I want to explore other moves freely*: Tap *magnifying glass* (top right) > Now you can drag any piece
+- *I want to see engine lines / multiple moves*: You have to be in *Self Analysis* (magnifying glass), not Review. In Review, you only get 1 line (the best). In Self Analysis, cog > enable Engine Lines + Suggestion Arrows.
+- *I don't see arrows*: Cog > *Show Best Moves* = ON
+
+
+
+ACCURACY 
+
+It's NOT "how many best moves did you play / total moves". That's why you can have 3 inaccuracies and still get 94.5%.
+
+Here's the real process:
+
+Step 1: Engine evaluates every position
+
+Stockfish runs over your whole game.
+
+For _every_ move you play, it asks:
+- What was the eval *before* your move? (e.g. +0.20 — you're up a little)
+- What was the eval *after* your move? (e.g. -0.06 — now you're slightly worse)
+- What was the eval of the *engine's best move*? (e.g. +0.20)
+
+Step 2: Calculate your loss for that move
+
+Loss = Best Move Eval - Your Move Eval
+
+In that example:
+`+0.20 - (-0.06) = 0.26 pawns = 26 centipawns lost`
+
+That loss is called *Centipawn Loss (CPL)*.
+
+- Play the best move = 0 loss
+- Play a good move = 5-10 cp loss
+- Inaccuracy = ∼20-50 cp loss
+- Mistake = ∼50-100 cp loss
+- Blunder = 100+ cp loss, or you lose the game
+
+*Book moves don't count.* If it's still in opening theory, you get 0 loss no matter what.
+
+Step 3: Convert eval to Winning Chances (Expected Points)
+
+A 50cp loss doesn't mean the same thing everywhere:
+- In a dead equal position (+0.0), losing 50cp is big — you went from equal to worse
+- In a position where you're already +8.0 (up a queen), losing 50cp is nothing — you still win
+
+So convert the eval into *expected score* — like "from this position, what % would you expect to score?"
+
+- +0.0 = 50% expected
+- +1.0 = ∼64% expected
+- +3.0 = ∼85% expected
+
+Your loss is measured in _expected points lost_, not just pawns lost. That's why one blunder in a winning position hurts less than the same blunder in an equal position.
+
+Step 4: CAPS2 turns it into a 0-100 grade
+
+This is the secret part.
+
+Old CAPS (v1) was too harsh. If you played 40% best moves, you got like 5/100. If you played 90% best moves, you got 99.9/100. Useless.
+
+CAPS2 was made in 2021 to feel like a *school test*:
+
+- Most games land between *50 and 95*
+- Small losses all game = 85-95
+- One big blunder = drops you to 60-70 even if all your other moves were perfect
+- Perfect game = 100 (very hard, even GMs rarely get it)
+
+It's a curve that *punishes big single drops heavily*, and rewards consistency.
+
+Think of it like this:
+> Accuracy = 100 - (penalty for all your losses, weighted)
+
+A bunch of 10cp losses = small penalty.
+One 300cp blunder = huge penalty.
+
+Why your accuracy can be high even with mistakes
+
+Example: 40-move game
+- 35 moves: 0-10cp loss
+- 3 moves: 30cp loss (inaccuracies)
+- 1 move: 80cp loss (mistake)
+- 1 move: 0 loss
+
+Average loss = maybe 8cp per move. That's really good. CAPS2 gives you ∼94%.
+
+You didn't play 94% best moves. You lost very little _on average_.
+
+What it does NOT mean
+
+- *90% accuracy ≠ 90% like a GM.* A 1000-rated player can get 90% in a game where the opponent hangs pieces every move, because the best moves are obvious. A GM gets 90% against another GM where every move is hard.
+- *Accuracy ≠ Rating.* It's per-game, not your skill overall.
+- *You can win with low accuracy and lose with high accuracy.* If you blunder once and lose, but played perfect otherwise, you'll have high accuracy and 0 points.
+
+*Rule of thumb for your level:*
+- Below 70: You had 2+ blunders, review those
+- 70-85: Normal, solid game with a few mistakes
+- 85-92: Really good game
+- 92+: Exceptional, or opponent made it easy for you
+
+- GAME SUMMARY 
+  is the little popup you get right when the game ends — before you even click Game Review.
+
+Think of it as the *TL;DR* of Game Review. One screen, 5 seconds to understand what happened.
+
+Here's what it shows:
+
+1. Result + How it ended
+
+- *You won / You lost / Draw*
+- How: Checkmate, Resignation, Timeout, Stalemate, Draw by Repetition, Draw by Insufficient Material, Abandoned, etc.
+- Your new rating: e.g. `+8` → 1243, and your opponent's change too
+
+2. Accuracy for both players
+
+Big numbers at the top. That's the CAPS2 score we just talked about.
+
+e.g.
+*You: 84.2*
+*Opponent: 71.6*
+
+If yours is higher and you lost, it means you played better but blundered once at the end.
+
+3. Best Move / Key Move Highlight
+
+It picks ONE move from your game to show you:
+- Your *Brilliant Move* if you had one — it will literally say "Brilliant!" with the move and why
+- Or your *Biggest Blunder* — "This lost the game"
+- Or the *Turning Point* — where the eval swung from +2 to -2
+
+Tap it and it opens that position on the board.
+
+4. Move Counts
+
+Mini breakdown:
+- Brilliant: 1
+- Great: 0
+- Best: 12
+- Mistakes: 2
+- Blunders: 1
+
+This is the same as in Game Review, just summarized.
+
+5. Opening
+
+- Name: e.g. "Italian Game: Giuoco Piano"
+- Your opening accuracy — how well you played the opening vs theory
+
+6. Buttons
+
+- *Game Review* — Go into full review with Coach
+- *Analyze* — Jump straight to Analysis Board (no coach)
+
+*How most people use it wrong:*
+
+They just look at Accuracy and close it.
+
+Use it like this:
+1. Check Accuracy — did I play okay?
+2. Look at the Key Move it shows you — that's the ONE position to learn from
+3. If it's a blunder, tap it → tap Game Review → tap Retry and find the better move
+
+- Move classification 
+  *Classification V2* — it was changed in 2022. It uses *Expected Points Loss*, not just centipawn loss.
+
+Here's the full system:
+
+### Step 1: Engine gives an eval, then converts it to Expected Points
+
+Just like Accuracy, it doesn't care about pawns. It cares about *win probability*.
+
+Example:
+- Eval +0.0 = you expect to score 50% (0.50)
+- Eval +1.0 = you expect to score ∼64% (0.64)
+- Eval +3.0 = you expect to score ∼85% (0.85)
+- Eval -3.0 = you expect to score ∼15% (0.15)
+
+If the engine's best move keeps you at 0.64 expected, and your move drops you to 0.60 expected, you lost *0.04 expected points*.
+
+That 0.04 is what decides your label.
+
+### Step 2: Your move gets a label based on that loss
+
+This is the core table:
+Loss in Expected Points	Label
+0.00 - 0.02	**Best / Excellent**
+0.02 - 0.05	**Good**
+0.05 - 0.10	**Inaccuracy**
+0.10 - 0.20	**Mistake**
+0.20+	**Blunder**
+
+  Brilliant, Great, Miss, Book?
+Those are special rules on TOP of this.
+
+### The special labels:
+
+*1. Book*
+If the move is in the opening book (a known theory move played by masters), you get *Book* no matter what the engine thinks. Even if it's not the engine's #1 move. It doesn't count against your accuracy.
+
+*2. Best*
+You played the engine's #1 move (or tied for #1). Loss = 0.
+
+*3. Excellent*
+You didn't play #1, but you lost less than 0.02 expected points. Basically "almost best". In practice shows this as Best in the new UI sometimes, but it's the same idea.
+
+*4. Good*
+You lost 0.02 to 0.05. A decent move, not best, but you didn't really hurt yourself.
+
+*5. Inaccuracy*
+You lost 0.05 to 0.10. Small mistake. You made your position a bit worse, but not losing.
+
+*6. Mistake*
+You lost 0.10 to 0.20. Real mistake. You just gave your opponent a clear advantage.
+
+*7. Miss*
+This is a special Mistake. You didn't just lose points — you *missed a tactic*. The engine says there was a move that would have won material / checkmated / punished your opponent, and you didn't play it. So even if your move was "okay" (only lost 0.08), if you missed a mate in 2, it gets labeled *Miss* instead of Inaccuracy.
+
+*8. Blunder*
+You lost 0.20+ expected points. This is a game-losing move. You hung a piece, walked into mate, threw away a winning position.
+
+*9. Great*
+This is a special Best move. To get Great, you must:
+- Play the engine's #1 move
+- AND that move was the _only_ good move. All other moves lose a lot.
+- It's the move that "altered the course of the game" — like you found the only defense to save a losing position, or the only move that keeps a win.
+
+Think: If there were 3 good moves, and you pick one, that's Best. If there was 1 good move and 20 losing moves, and you found it, that's Great.
+
+*10. Brilliant*
+The rarest one. To get Brilliant, you must meet ALL of these:
+1. Play the engine's #1 move
+2. Be a *sacrifice* — you give up material (a piece, a pawn, an exchange) for free
+3. The sacrifice must actually work — engine must still say you're winning / equal after it.
+
+That's why you can sacrifice your queen, win the game, and NOT get Brilliant. If the sacrifice was obvious (like Qxf7#), it's just Best. Brilliant is for sacrifices that look crazy but are actually correct
+
+### Quick cheat sheet to remember:
+
+- *Book / Best / Excellent / Good* = You didn't hurt yourself
+- *Inaccuracy / Mistake / Miss* = You hurt yourself a little / missed something
+- *Blunder* = You threw the game
+- *Great / Brilliant* = You did something special
+
+
+Virtual Coach
+
+  is the avatar that talks you through Game Review.
+
+It's not just Stockfish spitting out "+2.3". It's Stockfish _translated_ into human language, with a personality.
+
+Here's everything it does:
+
+### 1. What the Coach actually is
+You pick a coach — can be a few ones:
+- Different  avatars
+
+It's the same engine underneath. The coach is just the _presenter_.
+
+### 2. The Coach Walkthrough
+
+When you click Game Review, you don't get the whole game dumped on you. Coach takes you move by move, but only to *Key Moves*:
+
+Key Moves are:
+- Last Book move (end of theory)
+- Your first Brilliant / Great
+- Your first Mistake / Blunder
+- Your opponent's first Mistake / Blunder
+- Missed wins (where you had mate / win material and missed it)
+- The game-deciding move
+
+It skips all the boring "Good / Best" moves. You go from turning point to turning point.
+
+For each Key Move, Coach does 3 things:
+
+*a) Says what happened in plain English*
+Instead of: `-2.34`
+
+Coach says:
+- "This is a blunder — you just hung your rook"
+- "Great move! You found the only move that saves the game"
+- "You missed checkmate in 2 here"
+- "This move damages your pawn structure"
+- "This is a perfect sacrifice — you give up the knight but get a forced mate"
+
+*b) Shows the best line on the board*
+It doesn't just tell you. It _plays_ the best line for you, with arrows. You can see "If you had played Qh5+, then Kg8, Qxe5 wins the rook"
+
+*c) Asks you to Retry (if it was a mistake)*
+If you blundered, it puts you back in that position and says "Try again". You get to try to find the better move yourself. If you find it, it updates your accuracy.
+
+That's the real learning loop.
+
+### 3. Coach Explanations — Options
+
+-  Coach explains *Key Moves only*. For the other moves, you just see the label (Best, Good, Mistake) with no explanation.
+-  Coach explains *EVERY move*. Every single move in your game gets a sentence: "This develops your bishop and controls the center", "This is good but Qd2 was better because..."
+- *Longer explanations* — Not just one sentence, but 2-3 sentences of why
+
+### 4. Coach Settings
+
+You can change how Coach behaves in Game Review > Settings (gear icon):
+
+- *Coach Avatar* — Who talks to you
+- *Coach Voice On/Off* — Audio or text only
+- *Show Best Moves* — Do you want Coach to show you the best move immediately, or make you guess first?
+- *Show Arrows* — Arrows on board or not
+- *Auto-play* — Does Coach auto-play through the review, or wait for you to click Next?
+
+### 5. What Coach will be BAD at
+1. *It will sometimes lies.* The explanations are generated by AI. It might say "This wins material" when it actually just wins a pawn, or say "This is a sacrifice" when it's not. Always check the engine line on the board.
+2. *It doesn't understand plans.* It only understands tactics. It won't say "Your long-term plan should be to attack the kingside". It only says "This move loses a pawn".
+3. *It can't tell you _why_ you blundered.* It doesn't know you were low on time, or tilted, or distracted.
+
+Move explanations 
+
+It has to turn that number into "You hung your rook!"
+
+Here's how it does it, step by step:
+
+### Step 1: Stockfish finds the difference
+
+For your move, Coach looks at 3 things:
+- Eval *before* your move
+- Eval *after* your move
+- Eval of the *best move*
+
+From that it knows:
+- Did you lose material? How much?
+- Did you go from winning to losing?
+- Did you miss a mate?
+- Did you _find_ a mate?
+
+Example: Before = +0.5, After = -3.0, Best = +0.5
+Translation: You went from slightly better to down a piece. Something big happened.
+
+### Step 2: It checks for a _pattern_ — not just a number
+
+This is the key. Coach doesn't just look at the eval drop. It runs a bunch of detectors on the position:
+
+*1. Material Detector*
+"Did a piece get captured for free next move?"
+- If yes → "You hung your rook / queen / knight"
+- If you gave a piece but got mate → "This is a sacrifice"
+
+*2. Mate Detector*
+"Is there a forced mate now?"
+- If you missed mate in 1/2/3 → "You missed checkmate in 2"
+- If you played mate → "Perfect! Checkmate!"
+
+*3. Tactic Detector*
+"Is there a fork, pin, skewer, discovered attack, back-rank?"
+- If you missed a fork that wins a rook → "You missed a fork that wins material"
+- If you played a fork → "Nice fork! You attack the king and rook at once"
+
+*4. Pawn Structure Detector*
+"Did your pawn move create a weakness?"
+- Doubled pawns, isolated pawn, backward pawn, opened king → "This weakens your pawn structure / opens your king"
+
+*5. King Safety Detector*
+"Did you move your king into danger, or fail to castle?"
+- → "This leaves your king exposed"
+
+*6. Development / Center Detector*
+Early game only:
+- Did you develop a piece, control center, castle? → "Good development, you control the center"
+- Did you move the same piece twice, move your queen too early? → "You moved your queen too early, it can be chased"
+
+*7. Endgame Detector*
+- Did you activate your king, push a passed pawn, create opposition? → "Great endgame move, your passed pawn is dangerous"
+
+It runs all these detectors on _both_ your move AND the best move, then compares them.
+
+### Step 3: It picks a template
+
+Coach has hundreds of pre-written sentences for each pattern. It doesn't invent language from scratch for the free version — it picks the closest template.
+
+Examples of real templates:
+What happened	What Coach says
+You hung a piece	"This is a blunder. You just left your [piece] undefended."
+You missed mate in 2	"You missed a chance to checkmate in 2. Can you find it?"
+You found a sacrifice that works	"Brilliant! You sacrifice your [piece] to open up the king."
+You played the only saving move	"Great move! This is the only move that holds the position."
+You played a good developing move	"Good move. You develop your [piece] and control the center."
+You weakened pawns	"This damages your pawn structure and creates a weakness on [square]."
+You missed a tactic	"You missed a tactic here that wins material."
+Then it fills in the blanks: [piece] = rook, [square] = f7, [number] = 2, etc.
+
+### Step 4: Ai mode uses AI to make it sound natural
+
+Usual Coach = mostly templates. Sounds a bit robotic but always accurate.
+
+Ai Coach = templates + AI (LLM) on top. It takes the same pattern + eval + best line, and rewrites it to sound like a human coach:
+
+Template version:
+> "This is a blunder. You lost 2.5 pawns."
+
+Oprional AI version:
+> "Ouch, this is a blunder. You hung your rook on d4 — after Qxd4 you have no way to get it back, and your king is suddenly very exposed."
+
+Same info, just more detail and more natural.
+
+### Step 5: It shows you the line
+
+After the sentence, Coach _always_ plays the best line on the board.
+
+Because words can be wrong, but the board can't lie. If Coach says "This wins a rook", you can watch the line and see if it actually wins a rook.
+
+### Example — full breakdown
+
+You play `Qxf7+` sacrificing your queen.
+
+1. Stockfish: Before +0.2, After +5.0, Best +5.0
+2. Detector: Queen captured, but next move is forced mate in 3. King safety = mate.
+3. Pattern: Sacrifice + Mate
+4. Template: "Brilliant! You sacrifice your queen to force checkmate!"
+5. AI: "Brilliant! You give up your queen, but after Kxf7, Bh5+ wins the king. There's no escape."
+6. Board: Plays `Kxf7, Bh5+, Kg8, Bd5#`
+
+*Why it sometimes says something dumb:*
+
+If no pattern matches, it falls back to a generic template based on eval loss:
+- Loss 0.05 → "Good move"
+- Loss 0.15 → "This is a mistake"
+- Loss 0.30 → "This is a blunder"
+
+So if you played a deep positional move that Stockfish likes but Coach has no pattern for, it might just say "Good move" with no real explanation. That's a limitation — it understands tactics way better than strategy.
+
+
+DETECTORS 
+
+Think of it like 7 little robots, each looking for ONE thing.
+
+### 1. Material Detector
+
+*Question it asks:* "If I capture, do I get something for free?"
+
+*How it works:*
+1. It takes the position AFTER your move
+2. It asks Stockfish: "What is the best line from here?"
+3. It looks at that line: Does your opponent capture one of your pieces in the next 1-2 moves, and you _can't_ recapture something of equal value back?
+
+Example:
+You play `Rd4??` leaving rook on d4 undefended.
+Opponent plays `Qxd4`. You play `cxd4` (pawn takes queen) — you lost rook (5 points) but won queen (9 points). That's not hanging, that's a trade.
+But if you have _nothing_ to recapture with, you just lost 5 points for nothing → *HANGING*
+
+It also checks the reverse:
+You play `Nxf7` — you _give_ your knight, but 2 moves later you win the queen back. Stockfish says eval is still good for you → *SACRIFICE*, not a hang.
+
+*Output:* "You hung your rook" / "You sacrificed your knight but get compensation"
+
+### 2. Mate Detector
+
+*Question:* "Is there a forced checkmate in X moves?"
+
+*How it works:*
+1. Stockfish doesn't give eval like +2.0 for mate. It gives `#+3` (mate in 3) or `#-2` (getting mated in 2)
+2. Detector checks: Before your move, was there a `#+`? After your move, is there still a `#+`?
+3. If before = `#+2` (you HAD mate in 2) and after = `+0.5` (you missed it) → *MISSED MATE*
+4. If before = `+0.5` and after = `#+2` (you FOUND mate) → *FOUND MATE*
+5. If before = `+0.5` and after = `#-2` (you walked INTO mate) → *BLUNDERED INTO MATE*
+
+It just reads the `#` symbol from Stockfish. No magic.
+
+### 3. Tactic Detector — Fork, Pin, Skewer, Discovered Attack
+
+*Question:* "Does one move attack 2+ valuable things at once?"
+
+*How it works:*
+For every legal move in the position, it asks:
+- After this move, how many opponent pieces are attacked?
+- Are they high value? (Queen = 9, Rook = 5, King = infinite)
+
+*Fork example:*
+Knight moves to e5. From e5, it attacks King on g6 AND Rook on d7.
+Detector: "1 move attacks 2 pieces, one is King" → *FORK*
+
+*Pin example:*
+You play `Bb5`. Your bishop attacks a knight on c6, and BEHIND that knight is the king on e8. If knight moves, king gets checked.
+Detector: "Piece A is between attacker and King" → *PIN*
+
+*Skewer:*
+Same but reversed. You attack the King, and behind the King is a Queen. King must move, Queen gets taken. → *SKEWER*
+
+*Discovered Attack:*
+You move a piece, and the piece BEHIND it now attacks something.
+Example: You move your knight, and now your bishop on the same diagonal attacks the queen. Detector checks: "Did moving this piece _unblock_ another attack?" → *DISCOVERED ATTACK*
+
+It finds these by just looking at which squares attack which pieces after the move — pure geometry, no engine needed.
+
+### 4. Pawn Structure Detector
+
+*Question:* "Did your pawn move create a permanent weakness?"
+
+*How it works:*
+It looks at ALL pawns for both sides before and after your move, and checks 4 patterns:
+
+*a) Doubled Pawns*
+Two of your pawns on same file. e.g. Pawns on f2 and f3 after you play `fxg3`. They can't protect each other. Detector: Count pawns per file. If 2+ on same file → Doubled.
+
+*b) Isolated Pawn*
+A pawn with NO friendly pawn on the files next to it. e.g. Pawn on d4, no pawns on c-file or e-file. It can never be protected by another pawn. Detector: Check files left/right. If empty → Isolated.
+
+*c) Backward Pawn*
+Pawn on e.g. d6, can't move forward because opponent pawn on e5 controls d6, and no friendly pawn can protect it. Detector: "Can this pawn ever safely advance?" If no → Backward.
+
+*d) Pawn in front of King moved*
+You played `f3` or `g4` in front of your castled king. That opens diagonals to your king. Detector: "Did you move a pawn that was shielding your king?" If yes → "Weakened king safety".
+
+It compares before vs after. If you _created_ one of these, Coach says "This damages your pawn structure".
+
+### 5. King Safety Detector
+
+*Question:* "How many attackers are near your king, and how many defenders?"
+
+*How it works:*
+1. Draw a 3x3 box around your king (the 8 squares around it + king square)
+2. Count: How many opponent pieces attack those squares?
+3. Count: How many of YOUR pieces defend those squares?
+4. Calculate: Attackers - Defenders = King Danger Score
+
+If your move increased that score a lot (you moved a defender away, or opened a line to your king), → *King Exposed*
+
+It also checks: Did you castle? Did you move your king into the center in the endgame (good) vs middlegame (bad)? It knows by counting pieces left on board. Many pieces = middlegame = king should be safe. Few pieces = endgame = king should be active.
+
+### 6. Development / Center Detector (Opening only)
+
+*Question:* "Are you developing like you should in the opening?"
+
+*How it works — only runs in first ∼10-12 moves:*
+1. *Development:* Count how many of your minor pieces (knights + bishops) have moved off their starting squares. If you played `Nf3, Bc4, O-O` = 3 developed. If you played `a3, h3, a4` = 0 developed → "You are not developing"
+2. *Center Control:* Count how many of your pieces attack e4, d4, e5, d5 (the 4 center squares). More = better.
+3. *Repeated Move:* Did you move the SAME piece twice before move 10? e.g. `Ng1-f3, Nf3-g5, Ng5-f3`. Detector: "Same piece moved twice, other pieces still on start square" → "You moved the same piece twice"
+4. *Queen Early:* Did you move your queen before move 8, before you developed knights/bishops? Detector: "Queen moved early + opponent has developing moves that attack queen" → "Queen out too early"
+
+### 7. Endgame Detector
+
+*Question:* "Are you doing the right endgame things?"
+
+*How it works — only runs when < 12 pieces left (or no queens):*
+1. *Passed Pawn:* Is there a pawn with no opponent pawn in front of it or on adjacent files? If yes, it's passed. Did your move push it? → "Your passed pawn is dangerous"
+2. *King Activity:* In endgame, king should be in center. Detector measures distance from king to center. If your move brings king closer to center → "Good king activation". If you hide king in corner in endgame → "King is too passive"
+3. *Opposition:* In king vs king + pawn endgames, it checks: Are kings facing each other with 1 square between? Who has opposition? This is pure geometry.
+4. *Rook on 7th / 8th:* Did your rook get to 7th rank? That cuts off opponent king. Detector: "Rook on 7th rank" → "Great rook activity"
+
+### How they all work TOGETHER
+
+Coach runs ALL 7 detectors on EVERY move.
+
+Most moves trigger 0 or 1 detector → generic message.
+
+A blunder might trigger 3 at once:
+- Material Detector: "Lost rook"
+- King Safety: "King exposed"
+- Tactic Detector: "Opponent has fork"
+
+Coach picks the *most important* one (Material > Mate > Tactic > King Safety > Pawn Structure) and says that one first.
+
+That's why sometimes Coach says "You hung your rook" when you _also_ weakened your pawns — it picked the biggest problem.
+
+TACTICS DETECTION
+
+It's pure math, no AI.
+
+The Tactic Detector doesn't use Stockfish to _find_ tactics. It uses *board geometry*. Stockfish only comes in afterwards to check "did this tactic actually work?"
+
+### The Core Idea: Attack Maps
+
+For any position, the computer builds an *Attack Map* — for every square, which pieces attack it.
+
+Imagine the board with numbers:
+
+- Square e5 is attacked by: Your Knight on f3, Your Bishop on c4, Opponent Pawn on d6
+- Square d7 is attacked by: Your Knight on f3
+
+It builds this for all 64 squares, for both colors. It does this by simulating every piece's moves — like, for a knight on f3, it marks e5, d4, h4, g5, e1, d2, h2, g1 as attacked.
+
+That's the foundation. Everything else is just asking questions about that map.
+
+### Step 1: Find Candidate Tactics (Geometry Only)
+
+After you play a move, it looks at the NEW position and asks 5 questions:
+
+#### A) Fork Detector — "One piece attacks 2+ high-value targets"
+
+Logic:
+For each of YOUR pieces:
+  List all opponent pieces it attacks
+  If list has 2+ pieces AND (one is King OR total value >= 8)
+  → FORK
+*Example:*
+You play `Ne5+`
+Your knight on e5 attacks:
+- King on g6 (value = infinite)
+- Rook on d7 (value = 5)
+- Queen on f7 (value = 9)
+
+2+ targets, one is King → *FORK*
+
+It also handles pawn forks, queen forks, etc. Same logic. It doesn't care _what_ piece you moved, just what it attacks now.
+
+It also has a trick: It counts *undefended* targets higher. If knight attacks a defended rook and a defended bishop, that's not a real fork — opponent can just defend one and move the other. So it checks: Are the targets defended? If both are defended, it's not a fork, it's just an attack.
+
+#### B) Pin Detector — "Is a piece stuck because King is behind it?"
+
+Logic:
+For each opponent piece (except King):
+  Draw a line from YOUR sliding piece (Bishop, Rook, Queen)
+  Through that opponent piece
+  To the square behind it
+  If that square is the opponent King
+  → ABSOLUTE PIN (piece cannot move at all)
+  
+  If that square is a Queen/Rook worth MORE than the pinned piece
+  → RELATIVE PIN (piece can move, but loses more)
+*Example:*
+You play `Bb5`
+Your bishop on b5 attacks c6. On c6 is a Knight. Behind c6, on e8, is the King.
+Line: b5 -> c6 -> d7 -> e8
+Detector sees: Bishop → Knight → King on same diagonal → *PIN*
+
+It does this for all 3 types of lines: Diagonals (bishop/queen), Files (rook/queen), Ranks (rook/queen).
+
+#### C) Skewer Detector — "High-value piece in front, lower-value behind"
+
+This is Pin backwards.
+
+Logic:
+For each opponent high-value piece (King or Queen):
+  Draw line from YOUR sliding piece through it
+  To the square behind it
+  If behind is another opponent piece
+  → SKEWER
+*Example:*
+You play `Rd1+`
+Your rook on d1 attacks King on d8. Behind King on d7 is a Queen.
+Line: d1 -> d8 -> d7
+Detector: Rook → King → Queen → *SKEWER*
+
+King must move, Queen gets taken.
+
+#### D) Discovered Attack Detector — "Did moving one piece unblock another?"
+
+This is the hardest one, because it needs to compare BEFORE and AFTER.
+
+Logic:
+1. Before your move, build Attack Map
+2. After your move, build Attack Map
+3. Find NEW attacks that didn't exist before, from a piece you DIDN'T move
+
+If a piece you didn't move now attacks something it didn't before
+→ DISCOVERED ATTACK
+*Example:*
+You have Bishop on c4, Knight on d5 blocking it.
+You play `Nf6+` — Knight moves from d5 to f6, giving check.
+Before: Bishop on c4 attacked d5 (blocked by own knight), not e6.
+After: Bishop on c4 now attacks e6, where opponent Queen sits.
+Detector: "Bishop didn't move, but now attacks Queen" → *DISCOVERED ATTACK*
+
+It also checks Discovered Check: Same logic, but the newly unblocked piece attacks the King.
+
+#### E) Double Attack / Double Check Detector
+
+This is Fork + Discovered combined.
+
+Logic:
+If your move is BOTH:
+    - A direct attack (your moved piece attacks something)
+    - AND a discovered attack (unblocked piece attacks something)
+→ DOUBLE ATTACK
+If both attacks are checks → *DOUBLE CHECK* — opponent MUST move king, can't block or capture both.
+
+### Step 2: Stockfish Verifies — "Does it actually win?"
+
+This is crucial. Geometry alone lies.
+
+Example: You play `Ne5` forking King and Queen. Looks like a fork. But opponent plays `Qxe5` and wins your knight because your knight was undefended and queen was defended.
+
+So after the geometry detector finds a candidate, it asks Stockfish:
+Eval before tactic = +0.2
+Eval after best defense = ?
+If Stockfish says after your fork, opponent has a defense and you win nothing → Detector throws it away. Not a real tactic.
+
+If Stockfish says after your fork, you win at least 1.5 pawns of material (or mate) → Detector confirms it.
+
+That's why Coach sometimes _misses_ a tactic you saw — Stockfish found a defense you missed, so it decided it wasn't a real tactic.
+
+### Step 3: Missed Tactic Detector — The Reverse
+
+This is how Coach says "You MISSED a fork!"
+
+It does the same thing, but for moves you DIDN'T play.
+
+Logic:
+1. For every legal move you COULD have played (30-40 moves)
+2. Run Fork/Pin/Skewer/Discovered detectors on EACH of those moves
+3. If any of those moves creates a tactic that wins material (Stockfish confirms)
+4. And you didn't play it
+→ MISSED TACTIC
+That's why it's slow — it has to check 30 moves x 5 detectors.
+
+Example:
+You played `h3`. Coach checks: "What if you had played `Ne5`? That would have forked King and Rook and won a rook." Stockfish says yes, that wins. So Coach labels your `h3` as *Miss*.
+
+### Why it fails sometimes
+
+1. *Defended pieces:* Fork looks good geometrically, but both pieces are defended, so it doesn't win. Stockfish filters it, but sometimes the filter is too strict.
+2. *Long tactics:* Detector only looks 1 move deep geometrically. If tactic is `Sacrifice, sacrifice, fork in 3 moves`, it won't find the pattern, only the eval drop. Coach will just say "Blunder" with no explanation.
+3. *Positional tactics:* Trapped piece, zugzwang, etc. have no simple geometry. Detector can't see "your bishop has no squares" — that's not an attack map problem.
+
+### Quick mental model to remember:
+
+> *Geometry finds the pattern, Stockfish checks if it works.*
+
+Fork = 1 piece attacks 2 things
+Pin = Piece can't move because King behind it
+Skewer = Big piece in front, small piece behind it
+Discovered = You moved, but a different piece got the attack
+
+
+EVAL BSR & GRAPH
+
+This one is simpler than the detectors
+
+The Eval Graph and Eval Bar are the SAME data, just shown two ways.
+
+### What is "Evaluation"?
+
+Stockfish gives every position a number:
+
+- `+1.00` = White is winning by about 1 pawn
+- `-1.00` = Black is winning by about 1 pawn
+- `0.00` = Equal
+- `+3.00` = White is up a piece (knight/bishop = 3)
+- `+9.00` = White is up a queen
+- `#+3` = White has mate in 3 moves
+- `#-2` = Black has mate in 2 moves
+
+That number is NOT "who has more material". It's "if both sides play perfectly from here, who will win and by how much?"
+
+Example: You're up a rook (+5), but your opponent has mate in 1. Eval is `#-1`, not +5. Because you're about to get checkmated.
+
+### How does Stockfish get that number?
+
+It plays millions of games against itself in its head, very fast, and picks the best line.
+
+For each position, it looks at:
+- Material (pawn = 1, knight = 3, bishop = 3, rook = 5, queen = 9)
+- King safety (is king exposed?)
+- Piece activity (are pieces on good squares?)
+- Pawn structure
+- Who has the move
+
+It combines all that into one number.
+
+ It runs Stockfish at a fixed depth for Game Review — usually depth 18-22 or user setting, deeper if desired. Deeper = more accurate, but slower.
+
+### Evaluation Bar — The live bar on the side of the board
+
+This is the vertical bar next to the board. White on top, Black on bottom (or flipped if you're Black).
+
+*How it converts the number to a bar:*
+
+It doesn't use the raw number directly, because +10 and +100 would look the same — both are "winning".
+
+It uses a formula to squash it into 0-100%:
+White % = 50 + 50 * (2 / (1 + e^(-0.003682 * centipawns)) - 1)
+You don't need to memorize that. Just remember the mapping:
+Eval	What Bar Looks Like
+0.00	50% white / 50% black — half and half
++1.00	~65% white — white clearly better
++2.00	~76% white
++3.00	~84% white — white winning
++5.00	~93% white — almost all white
++10.00	~98% white — basically won
+Mate in 3	100% white — full bar
+-1.00	~35% white — black better
+So a +1.00 advantage doesn't mean the bar is 60% white because White has 1 extra pawn. It means White has a 65% chance to win from here if both play well.
+
+*Why the bar jumps:*
+When you blunder a piece, eval goes from +0.5 to -3.0 in one move. Bar goes from 55% white to 15% white instantly. That's the visual "oh no" moment.
+
+*Why the bar sometimes lies:*
+In a dead-drawn endgame (e.g. King + Rook vs King + Rook, no pawns), eval is 0.00, bar is 50/50, even though one side might be up on time. It doesn't know about clock.
+
+### Evaluation Graph — The wiggly line at the bottom
+
+This is just the Eval Bar plotted over time.
+
+X-axis = Move number (1 to 40)
+Y-axis = Eval (from -10 to +10, or -100% to +100%)
+
+White's line goes UP when White gets better, DOWN when Black gets better. 0 is the middle line.
+
+*How it's read 
+Don't look at the exact number. Look at the SHAPE:
+
+*1. Flat line near 0*
+Both sides played well, no big mistakes. Drawish game.
+
+*2. Slow climb up*
+One side slowly outplayed the other. Positional win. No blunders, just small advantages adding up.
+
+*3. Sudden spike*
+That's a blunder / brilliant move. Example: Line is at +0.5 for 20 moves, then in one move jumps to +4.0. Someone hung a piece.
+
+*4. Spike then flat*
+Someone blundered, then the winning side converted cleanly. No more drama.
+
+*5. Spike, then spike back*
+Crazy game. White blunders, Black blunders back. This is the most common shape at lower ratings. Line looks like a rollercoaster.
+
+*6. Line goes to top and stays there*
+Game is over, just mopping up. White is +10, just need to checkmate.
+
+*Pro tip:* Click on the graph. When you click on a spike, it jumps to that exact move on the board. That's the fastest way to find your blunders — don't scroll through 40 moves, just click the spikes.
+
+### Why Graph and Bar sometimes disagree with Accuracy
+
+Example: You had 85% accuracy but lost.
+
+Graph: You were +2.0 for most of the game, then one move you dropped to -5.0 and lost.
+Accuracy: 85% because you played great for 39 moves, terrible for 1 move.
+
+Graph shows _what happened to the position_.
+Accuracy shows _how well you played on average_.
+
+They tell different stories. Graph is about the game, Accuracy is about you.
+
+
+OPENING DETECTION
+Ahh, my bad — you mean the one _inside_ Game Review, not the separate Train page.
+
+Yeah, that's a different thing. In Game Review it's called *Opening Detector + Book Moves*.
+
+Here's how it actually works:
+
+### 1. Opening Detector — How it names your opening
+
+When you open Game Review, the top says something like:
+
+> *Sicilian Defense: Najdorf Variation*
+> *ECO B90*
+
+How does it know that? It doesn't use AI. It uses a giant lookup table.
+
+*Step 1: It records your move order*
+
+Example:
+1. e4 c5
+2. Nf3 d6
+3. d4 cxd4
+4. Nxd4 Nf6
+5. Nc3 a6
+
+*Step 2: It checks against the ECO Database*
+
+ECO = Encyclopaedia of Chess Openings. It's a book from the 1970s that gave every opening a code from A00 to E99.
+
+http://Chess.com has a database of ∼3,000 named openings, each with a move sequence.
+
+It walks down your game, move by move:
+
+- After 1.e4 → "King's Pawn Opening" (B00)
+- After 1.e4 c5 → "Sicilian Defense" (B20)
+- After http://2.Nf3 d6 → "Sicilian Defense" (B50)
+- After 3.d4 cxd4 → "Sicilian Defense: Open" (B50)
+- After http://4.Nxd4 Nf6 → "Sicilian Defense: Najdorf" (B90)
+- After http://5.Nc3 a6 → Still Najdorf
+
+At move 5, it stops updating? No, it keeps going, but the NAME stops changing once you leave theory. If you play a weird move on move 12, it still says Najdorf, because that's the opening family you _started_ in.
+
+*Step 3: Transpositions*
+
+This is the clever part. Openings can be reached in different move orders.
+
+Example:
+1. Nf3 d5 2. d4 Nf6 3. c4 e6
+vs
+1. d4 d5 2. c4 e6 3. Nf3 Nf6
+
+Both end up in the same position — Queen's Gambit Declined.
+
+The Detector doesn't care about move ORDER. It cares about the final POSITION. It checks the position against its database by FEN (the position code), not by moves.
+
+So if you transpose into a London System via a weird move order, it will still correctly call it London.
+
+*Step 4: When does it stop?*
+
+The Detector keeps the name from the LAST known theoretical position.
+
+If you play:
+1.e4 e5 http://2.Nf3 Nc6 http://3.Bb5 a6 http://4.Ba4 Nf6 5.O-O Be7 http://6.Re1 b5 http://7.Bb3 d6 — All theory, still Ruy Lopez.
+
+Then you play 8.h3?? — a blunder, but still Ruy Lopez.
+
+Then you play http://15.Qg4?? — still Ruy Lopez in the header, because the game _started_ as Ruy Lopez.
+
+It never says "Unknown Opening". It just sticks with the last opening name it recognized.
+
+### 2. Book Moves in Game Review — Where Opening Library comes in
+
+This is the part you asked about. In Game Review, some moves get the label *Book* instead of Best/Good/Mistake.
+
+How does it decide a move is Book?
+
+It uses the *Opening Library* — but not YOUR personal library. It uses http://Chess.com's *Master Library*.
+
+*Master Library = ∼2 million master games + ∼500 million online games*, all stored as a tree.
+
+Logic for each move:
+Is this move in the Master Library for this position?
+    - Has it been played at least X times by masters (usually 5+ times)?
+    - OR has it been played at least Y times by 2000+ players online?
+  
+If YES → Label = Book
+If NO → Run normal classification (Best/Good/etc)
+Example:
+You play 1.e4. Has 1.e4 been played millions of times? Yes → Book
+You play 1.a3. Has it been played? Yes, but very rarely, and never by masters → Not Book. It gets classified by engine as Inaccuracy.
+
+*Why Book moves don't affect accuracy:*
+
+APP assumes: If you played a known theory move, you didn't _calculate_ it, you _remembered_ it. So it shouldn't count for or against you.
+
+That's why you can play 15 moves of theory, all Book, and your accuracy is still 100% — because those moves are skipped in the accuracy calculation.
+
+*When Book ends:*
+
+The moment you play a move that's NOT in the Master Library, Book ends. Game Review shows a little marker:
+
+> "Book moves end here — move 9. You are now on your own."
+From that point on, every move gets a normal classification.
+
+
+LICHESS OPENING DATABASE + ECO FALLBACK FOR OPENING NAMING AND DETECTION
+
+Here’s the full pipeline:
+
+### Step 1: Get data from Lichess Opening Explorer API
+
+Lichess has a free, no-key API. You just send a position (FEN) and it returns what everyone played from there.
+
+*Endpoint:*
+https://explorer.lichess.ovh/masters?fen={FEN}&moves=5
+https://explorer.lichess.ovh/lichess?fen={FEN}&moves=5
+Two versions:
+- `/masters` = Only master games (2200+), ∼2.5M games. Use this for "Book" logic.
+- `/lichess` = All Lichess online games, ∼200M games. Use this for "What do beginners play?"
+
+You want *masters* for naming that is what we should use for Book.
+
+*Example:*
+Position after 1.e4 c5 http://2.Nf3 d6 3.d4 cxd4 http://4.Nxd4 Nf6 http://5.Nc3 a6
+FEN: `rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6`
+
+Request:
+https://explorer.lichess.ovh/masters?fen=rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6
+*What it returns (simplified):*
+{
+  "white": 12500,
+  "black": 11800,
+  "draws": 14200,
+  "opening": {
+    "eco": "B90",
+    "name": "Sicilian Defense: Najdorf Variation"
+  },
+  "moves": [
+    {
+      "uci": "e2e4",
+      "san": "e4",
+      "white": 100,
+      "black": 90,
+      "draws": 110
+    }
+  ]
+}
+
+So 
+
+You don't need to build your own ECO fallback. Lichess already did it for you.
+
+Here's when to just use Lichess, and when you can't:
+
+### The Simple Version: Just Use Lichess
+
+If you just query the FINAL position, Lichess gives you everything:
+import requests
+
+fen = "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6"
+data = requests.get(f"https://explorer.lichess.ovh/masters?fen={fen}").json()
+
+print(data["opening"])
+# {'eco': 'B90', 'name': 'Sicilian Defense: Najdorf Variation'}
+Done. No ECO file, no walking, no fallback.
+
+*Why this works:*
+Lichess's `opening` field is ALREADY a combination of ECO + live database.
+
+Lichess built their opening list by:
+1. Taking the ECO codes
+2. Adding 3,000+ modern names from their database
+3. Mapping each FEN to the best name
+
+So when Lichess says "B90 - Sicilian Defense: Najdorf Variation", that's already ECO + modern data combined.
+
+You get ECO for free.
+
+### When Just Using Lichess Breaks
+
+There are 3 cases where final-position-only fails:
+
+*1. Transposition into a less specific opening*
+
+Example game:
+http://1.Nf3 d5 2.g3 Nf6 http://3.Bg2 e6 4.O-O Be7 5.d4 O-O
+
+Final position is King's Indian Attack (A07).
+
+But if you only query final position, Lichess says "King's Indian Attack". That's correct.
+
+But what if game was:
+http://1.Nf3 d5 2.g3 c6 http://3.Bg2 Bg4 4.O-O Nd7 5.d4
+
+Final position is still King's Indian Attack, but Lichess might return `null` because this exact transposition is rare (only 2 master games).
+
+If you walked move-by-move, you would have caught "King's Indian Attack" at move 3, before it got rare. If you only check final, you get null.
+
+*Fix:* Walk move-by-move, keep last non-null name. That's the 5-line loop I showed before. You still don't need ECO file — just keep last Lichess name.
+
+*2. Opening name gets LESS specific later*
+
+Example:
+1.e4 e5 http://2.Nf3 Nc6 http://3.Bb5 a6 http://4.Ba4 Nf6 5.O-O Be7
+
+After http://3.Bb5, Lichess says "Ruy Lopez: Morphy Defense (C77)"
+After 5.O-O, Lichess says "Ruy Lopez (C60)" — MORE generic!
+
+Why? Because after 5.O-O, there are so many different Ruy Lopez lines that Lichess's database can't pick one specific sub-variation yet. It falls back to generic.
+
+If you only query final, you get generic "Ruy Lopez". If you walk, you could keep the most _specific_ name you saw, not just the last.
+
+Keep the most specific name, not the last name.
+
+*Fix:* Keep the name with the longest string, or with most characters after colon.
+if data["opening"] and len(data["opening"]["name"]) > len(last_opening["name"]):
+    last_opening = data["opening"]
+*3. Your position is not in masters database at all*
+
+Example: You play 1.h4 a5 http://2.Rh3 — a joke opening.
+
+Lichess masters returns:
+{"opening": null, "moves": []}
+No ECO, no name. Just null.
+
+If you just use Lichess, you have to say "Unknown Opening". That's fine for most apps.
+
+If you _really_ need a name for joke openings, THEN you need ECO fallback: ECO would say "A00 - Uncommon Opening". But is that useful? "Uncommon Opening" is basically the same as "Unknown". Not worth building ECO file for.
+
+### So the practical rule:
+
+*Use this:*
+def get_opening(moves):
+    board = chess.Board()
+    best_opening = {"eco": "A00", "name": "Unknown Opening"}
+    
+    for san in moves:
+        board.push_san(san)
+        data = requests.get(
+            "https://explorer.lichess.ovh/masters",
+            params={"fen": board.fen()}
+        ).json()
+        
+        if data.get("opening"):
+            # Keep the MOST SPECIFIC name (longest)
+            - if len(data["opening"]["name"]) > len(best_opening["name"]):
+                best_opening = data["opening"]
+    
+    return best_opening
+That's it. No ECO file. No fallback. Just Lichess.
+
+- It handles transpositions (because you walk)
+- It handles generic fallback (because you keep longest name)
+- It handles rare positions (because you keep last good name)
+.
+
+### When you WOULD need real ECO:
+
+Only 2 cases:
+
+1. *You need to work OFFLINE* — No internet, can't call Lichess API. Then you need to download `scid.eco` file and do offline lookup.
+
+2. *You need to classify openings by ECO letter for a database* — e.g. "Show me all my B90 games". Lichess name is great for display, but ECO code is better for filtering/sorting. Lichess already gives you the ECO code though, so you still don't need separate ECO file.
+
+*Bottom line:*
+
+> Lichess `opening` field = ECO + modern database, already merged.
+
+Don't rebuild ECO. Just use Lichess's name, walk move-by-move, keep the longest name.
+
+*Rate limits to know:*
+- Lichess Explorer: ∼15 requests per second, no API key needed for low volume
+- If you hammer it (1000+ games), it will throttle you. Add `time.sleep(0.1)` between calls
+- For bulk, download the Lichess database instead of API
+
+
+ENGINE LINES
+
+You get:
+- Board on top (big)
+- Below board: Eval bar (thin line)
+- Below that: "You played Nf3 — Best was Bb5" box
+- Below that: Move list (scrollable)
+
+there are *NO green arrows by default*. You have to turn them on, and even then they work differently.
+
+How to turn Engine Lines ON (do this once)
+
+1. Open any Game Review
+2. Tap the *gear icon* (top right, next to the board)
+3. Tap *Game Review Settings*
+4. Make sure these are ON:
+   - *Show Engine Lines* — ON
+   - *Show Best Move Arrow* — ON
+   - *Engine Lines Length* — Set to *3* (not 10, too long on mobile)
+
+If those are OFF, you'll never see arrows. This is why most people think mobile has no engine lines.
+
+How to actually interact — The 4 taps you need
+
+Tap 1: Tap a move in the list to jump
+
+Scroll the move list at the bottom. Tap any move with *??* (blunder) or *?* (mistake).
+
+Board jumps to that position. Under the board you see:
+
+> *You played Qh5??*
+> *Best was Nf3 +0.8*
+> *Line: Nf3 Nc6 Bb5*
+
+Don't scroll past this box. This is the Engine Line.
+
+Tap 2: Tap the line itself to auto-play it
+
+This is the key interaction on mobile.
+
+Under the board, the line `Nf3 Nc6 Bb5` is *tappable*.
+
+- *Tap the line once* — It will auto-play the whole line on the board, move by move, like a video. You can watch it.
+- *Tap it again* — It stops and jumps back to your real game position.
+
+Don't try to read the line as text. Tap it and watch the board. On mobile, reading `Nf3 Nc6 Bb5 a6` is painful. Watching it is easy.
+
+Tap 3: Tap the green arrow to try the best move
+
+After you tap a blunder, look at the board.
+
+If you turned on arrows:
+- *Green arrow* = Best move
+- *Red arrow* = Your move (what you played)
+
+*To try the best move:*
+Tap the *destination square* of the green arrow. Not the arrow itself, the square.
+
+Example: Green arrow goes from g1 to f3. Tap *f3*. Board will play Nf3.
+
+Now you're in the "what if" position. The eval bar will update. You'll see the new line for this position.
+
+To go back to your real game: Tap the *Back arrow* (<) at the bottom of the board, or tap the move in the move list again.
+
+Tap 4: Tap "Analysis" to free-play
+
+This is where you can actually explore, not just watch.
+
+At the very bottom of Game Review, there's a button that says *Analysis* (sometimes it's an icon that looks like a magnifying glass + board).
+
+Tap it.
+
+Now you're in Analysis Board mode, still on the same game, but now:
+
+- *You can drag any piece* — Drag a piece to a square to try a move. The engine will instantly show you a new eval and new line.
+- *Tap the "+" button* on the right side — This toggles MultiPV. Tap it to show 2 or 3 lines instead of 1. You'll see 2-3 arrows now.
+- *Tap the engine icon* (looks like a gear / CPU) — You can change depth. On mobile, default is depth 18. Drag it to 22 if you have time, it will be more accurate but slower and will drain battery.
+
+In Analysis mode, to get back to Game Review: Tap *Back* or *X* at top left.

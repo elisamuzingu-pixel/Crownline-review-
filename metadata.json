@@ -1,0 +1,6 @@
+{
+  "name": "Crownline",
+  "description": "Mobile-first chess game review and local Stockfish analysis with Chess.com game sync, CAPS2 accuracy scoring, move classification, and evaluation graphs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
