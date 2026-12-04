@@ -38,29 +38,29 @@ export const EvalBar: React.FC<EvalBarProps> = ({
               'aria-label': 'Evaluation bar. Tap to view Evaluation Graph.',
             }
           : {})}
-        className={`relative flex h-6 w-full overflow-hidden bg-[#403D39] select-none ${
+        className={`relative flex h-5 w-full overflow-hidden bg-[#403D39] select-none ${
           onClick ? 'cursor-pointer' : ''
         }`}
       >
         {whiteOnLeft ? (
           <>
             <div
-              className="h-full bg-white transition-[width] duration-300 ease-out"
+              className="h-full bg-white"
               style={{ width: `${whitePct}%` }}
             />
             <div
-              className="h-full bg-[#403D39] transition-[width] duration-300 ease-out"
+              className="h-full bg-[#403D39]"
               style={{ width: `${blackPct}%` }}
             />
           </>
         ) : (
           <>
             <div
-              className="h-full bg-[#403D39] transition-[width] duration-300 ease-out"
+              className="h-full bg-[#403D39]"
               style={{ width: `${blackPct}%` }}
             />
             <div
-              className="h-full bg-white transition-[width] duration-300 ease-out"
+              className="h-full bg-white"
               style={{ width: `${whitePct}%` }}
             />
           </>
@@ -93,28 +93,28 @@ export const EvalBar: React.FC<EvalBarProps> = ({
           }
         : {})}
       className={`relative flex h-full w-6 shrink-0 flex-col overflow-hidden rounded-sm border border-white/10 bg-[#403D39] select-none ${
-        onClick ? 'cursor-pointer hover:border-white/25 transition-colors' : ''
+        onClick ? 'cursor-pointer hover:border-white/25' : ''
       }`}
     >
       {topIsWhite ? (
         <>
           <div
-            className="w-full bg-white transition-[height] duration-300 ease-out"
+            className="w-full bg-white"
             style={{ height: `${whitePct}%` }}
           />
           <div
-            className="w-full bg-[#403D39] transition-[height] duration-300 ease-out"
+            className="w-full bg-[#403D39]"
             style={{ height: `${100 - whitePct}%` }}
           />
         </>
       ) : (
         <>
           <div
-            className="w-full bg-[#403D39] transition-[height] duration-300 ease-out"
+            className="w-full bg-[#403D39]"
             style={{ height: `${100 - whitePct}%` }}
           />
           <div
-            className="w-full bg-white transition-[height] duration-300 ease-out"
+            className="w-full bg-white"
             style={{ height: `${whitePct}%` }}
           />
         </>

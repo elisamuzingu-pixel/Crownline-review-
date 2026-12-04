@@ -34,7 +34,7 @@ export const CoachAvatar: React.FC<CoachAvatarProps> = ({
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden transition-all ${dims} ${
+      className={`relative shrink-0 overflow-hidden ${dims} ${
         isBust
           ? `rounded-xl bg-[#F4F1EC] shadow-md ${
               isSpeaking ? 'ring-2 ring-[#81B64C]' : 'ring-1 ring-white/15'
