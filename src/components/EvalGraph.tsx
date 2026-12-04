@@ -67,9 +67,12 @@ export const EvalGraph: React.FC<EvalGraphProps> = ({
   const handlePointerInteract = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!svgRef.current || coords.length <= 1) return;
     const rect = svgRef.current.getBoundingClientRect();
+    if (rect.width <= 0) return;
     const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const targetPly = Math.round(relX * (coords.length - 1));
-    onSelectPly(targetPly);
+    if (Number.isFinite(targetPly)) {
+      onSelectPly(targetPly);
+    }
   };
 
   return (

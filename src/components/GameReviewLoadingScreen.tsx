@@ -183,7 +183,7 @@ export const GameReviewLoadingScreen: React.FC<GameReviewLoadingScreenProps> = (
               {/* Rotating Chess Fact Bubble directly under Coach + Bar */}
               <div
                 key={factIndex}
-                className="animate-coach-bubble flex items-start gap-2 rounded-xl border border-white/10 bg-[#312E2B] px-3 py-2 shadow-md"
+                className="flex items-start gap-2 rounded-xl border border-white/10 bg-[#312E2B] px-3 py-2 shadow-md"
               >
                 <Lightbulb size={15} className="mt-0.5 shrink-0 text-[#E5A93C]" />
                 <p className="text-xs leading-snug text-slate-200">

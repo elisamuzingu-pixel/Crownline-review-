@@ -451,19 +451,22 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
 
   const palette = THEME_PALETTES[theme];
 
+  const safeFen = typeof fen === 'string' && fen.length > 0 ? fen : 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const safeFlipped = Boolean(flipped);
+
   const chess = useMemo(() => {
     try {
-      return new Chess(fen);
+      return new Chess(safeFen);
     } catch {
       return new Chess();
     }
-  }, [fen]);
+  }, [safeFen]);
 
   const [boardState, setBoardState] = useState(() => {
     const initial = reconcileTrackedPieces([], chess, null, false, 1);
     return {
-      fen,
-      flipped,
+      fen: safeFen,
+      flipped: safeFlipped,
       pieces: initial.pieces,
       nextId: initial.nextId,
       slideActive: false,
@@ -471,8 +474,8 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   });
 
   // Synchronously reconcile tracked pieces when FEN or orientation changes (no extra frame/flicker)
-  if (boardState.fen !== fen || boardState.flipped !== flipped) {
-    const didFlip = boardState.flipped !== flipped;
+  if (boardState.fen !== safeFen || boardState.flipped !== safeFlipped) {
+    const didFlip = boardState.flipped !== safeFlipped;
     const allowSlide = animateMove && !didFlip && !dragDropSnapRef.current;
     const res = reconcileTrackedPieces(
       boardState.pieces,
@@ -483,8 +486,8 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     );
 
     setBoardState({
-      fen,
-      flipped,
+      fen: safeFen,
+      flipped: safeFlipped,
       pieces: res.pieces,
       nextId: res.nextId,
       slideActive: res.isSingleMove,
@@ -493,7 +496,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
 
   useEffect(() => {
     dragDropSnapRef.current = false;
-  }, [fen]);
+  }, [safeFen]);
 
   const checkSquare = useMemo(() => {
     if (!chess.inCheck()) return null;

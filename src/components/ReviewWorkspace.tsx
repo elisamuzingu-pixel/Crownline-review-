@@ -135,7 +135,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
   const [isCoachSpeaking, setIsCoachSpeaking] = useState(false);
   const [showCoachPicker, setShowCoachPicker] = useState(false);
   const [coachExpanded, setCoachExpanded] = useState(false);
-  const [routineCleared, setRoutineCleared] = useState(false);
+  const [routineClearedPly, setRoutineClearedPly] = useState<number | null>(null);
   const [isRapidStepping, setIsRapidStepping] = useState(false);
   const [linePreview, setLinePreview] = useState<{
     active: boolean;
@@ -248,9 +248,12 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
     []
   );
 
+  const routineCleared = routineClearedPly === currentPly;
+
   // Reset transient review states and trigger smooth slide animation when changing ply
   const goToPly = useCallback(
     (nextPly: number, withSound = true, shouldAnimate = true, fromManualAction = true) => {
+      if (!Number.isFinite(nextPly)) return;
       if (fromManualAction) {
         cancelNextSequence();
       }
@@ -273,7 +276,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
       setForcedReveal(false);
       setCoachExpanded(false);
       setShowCoachPicker(false);
-      setRoutineCleared(false);
+      setRoutineClearedPly(null);
       setLinePreview(null);
       setRetryState(null);
       setBoardBubble(null);
@@ -288,7 +291,6 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
   // Auto-hide boring moves (good / book / excellent) after ~1s when key_only OR stepping quickly
   useEffect(() => {
     if (mode !== 'review' || !coachDisplay || forcedReveal || isSteppingNext) {
-      setRoutineCleared(false);
       return;
     }
     const shouldFlashAndHide =
@@ -296,13 +298,12 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
       (settings.coachDetailMode === 'key_only' || isRapidStepping);
 
     if (!shouldFlashAndHide) {
-      setRoutineCleared(false);
       return;
     }
 
-    setRoutineCleared(false);
+    const targetPly = currentPly;
     const timer = window.setTimeout(() => {
-      setRoutineCleared(true);
+      setRoutineClearedPly(targetPly);
     }, 1050);
     return () => window.clearTimeout(timer);
   }, [
@@ -805,7 +806,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
     setRetryState(null);
     setBoardBubble(null);
     setForcedReveal(true);
-    setRoutineCleared(false);
+    setRoutineClearedPly(null);
 
     if (bestPreview?.active) {
       cancelBestPreview();
@@ -827,6 +828,11 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
 
     const bestUci = currentMove.bestMoveUci;
     if (!bestUci || bestUci.length < 4) return;
+
+    if (bestTimerRef.current !== null) {
+      window.clearTimeout(bestTimerRef.current);
+      bestTimerRef.current = null;
+    }
 
     // Step 2: Play and animate the best move
     bestTimerRef.current = window.setTimeout(() => {
@@ -861,7 +867,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
     cancelBestPreview();
     setIsAutoPlaying(false);
     setForcedReveal(true);
-    setRoutineCleared(false);
+    setRoutineClearedPly(null);
     setRetryState(null);
     setBoardBubble(null);
 
@@ -1172,11 +1178,23 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
         </div>
       )}
 
-      {/* Main Stage: 2-col on Desktop (Left = locked Board, Right = Coach / Moves panel); Mobile = Board on top, Coach panel below */}
-      <main className="mx-auto w-full max-w-6xl flex-1 min-h-0 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_440px] lg:gap-6 lg:px-6 lg:py-3 content-start lg:content-stretch">
-        {/* LOCKED CHESSBOARD CONTAINER (Never resizes, flex-shrink-0, aspect-square, completely separated from Coach height) */}
-        <div className="relative z-10 shrink-0 w-full flex flex-col items-center justify-center py-1 lg:py-0 lg:col-start-1 lg:row-start-1 lg:h-full">
-          <div className="flex items-stretch gap-1.5 shrink-0 w-[min(90vw,calc(100dvh-160px))] lg:w-[min(100%,calc(100dvh-150px))]">
+      {/* Main Stage: Mobile = Coach TOP (fixed) -> Board MIDDLE (locked) -> Moves -> Buttons BOTTOM; Desktop = Left locked Board, Right Coach -> Moves -> Buttons */}
+      <main className="mx-auto w-full max-w-6xl flex-1 min-h-0 overflow-hidden flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_440px] lg:gap-6 lg:px-6 lg:py-3">
+        {/* LOCKED CHESSBOARD CONTAINER (Middle on mobile via order-2, Left column on desktop; fixed aspect-square size NEVER resizes or shifts) */}
+        <div
+          className={`relative z-10 w-full flex flex-col items-center justify-center lg:col-start-1 lg:row-start-1 lg:h-full ${
+            mode === 'review' ? 'order-2 flex-1 min-h-0' : 'order-1 shrink-0 py-1 lg:py-0'
+          }`}
+        >
+          <div
+            className={`flex items-stretch gap-1.5 shrink-0 ${
+              settings.evalBarLocation === 'bottom'
+                ? 'w-[min(100vw,calc(100dvh-320px))] lg:w-[min(100%,calc(100dvh-165px))]'
+                : settings.evalBarLocation === 'left'
+                ? 'w-[min(98vw,calc(100dvh-288px))] lg:w-[min(100%,calc(100dvh-150px))]'
+                : 'w-[min(100vw,calc(100dvh-304px))] lg:w-[min(100%,calc(100dvh-150px))]'
+            }`}
+          >
             {settings.evalBarLocation === 'left' && (
               <EvalBar
                 evaluation={activeEvaluation}
@@ -1227,7 +1245,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
           </div>
 
           {settings.evalBarLocation === 'bottom' && (
-            <div className="shrink-0 w-[min(90vw,calc(100dvh-160px))] lg:w-[min(100%,calc(100dvh-150px))] pt-1">
+            <div className="shrink-0 w-[min(100vw,calc(100dvh-320px))] lg:w-[min(100%,calc(100dvh-165px))] pt-1">
               <EvalBar
                 evaluation={activeEvaluation}
                 flipped={flipped}
@@ -1239,10 +1257,342 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
         </div>
 
         {mode === 'review' ? (
-          /* RIGHT PANEL (Desktop) / BELOW BOARD (Mobile): Move Strip -> Fixed-Height Scrollable Coach Box -> Controls */
-          <div className="w-full max-w-2xl mx-auto lg:max-w-none lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:bg-[#211F1C] lg:rounded-2xl lg:border lg:border-white/8 lg:overflow-hidden lg:flex lg:flex-col">
-            {/* HORIZONTAL MOVE STRIP (Directly below board on mobile; middle on desktop) */}
-            <div className="shrink-0 lg:order-2 flex items-center bg-[#262421] lg:bg-[#211F1C] border-y border-white/6 lg:border-b-0 px-1 py-1">
+          /* REVIEW PANELS: On mobile uses `contents` so Coach=order-1 (TOP), Board=order-2 (MIDDLE), Moves=order-3, Buttons=order-4 (BOTTOM). On desktop uses right-side card. */
+          <div className="contents lg:flex lg:flex-col lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:bg-[#211F1C] lg:rounded-2xl lg:border lg:border-white/8 lg:overflow-hidden">
+            {/* LOCKED COACH PANEL (TOP on mobile with fixed h-[118px] sm:h-[124px], TOP of right panel on desktop; NEVER moves board; only inner text scrolls) */}
+            <div className="order-1 shrink-0 h-[118px] sm:h-[124px] w-full max-w-2xl mx-auto lg:max-w-none lg:h-auto lg:flex-1 lg:min-h-0 lg:order-1 flex flex-col px-2.5 py-2 lg:p-3.5 overflow-hidden">
+              {retryState?.active ? (
+                <div className="flex items-start gap-2.5 h-full min-h-0">
+                  {settings.showCoachAvatar && (
+                    <CoachAvatar
+                      coachId={settings.coachId}
+                      size="bust"
+                      isSpeaking={false}
+                    />
+                  )}
+                  <div className="relative flex-1 min-w-0 h-full">
+                    {settings.showCoachAvatar && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-2 top-5 h-0 w-0 border-y-[7px] border-y-transparent border-r-[9px] border-r-white"
+                      />
+                    )}
+                    <div className="h-full w-full rounded-2xl bg-white px-3.5 py-2 text-[#262421] shadow-md overflow-y-auto flex flex-col">
+                      <div className="flex items-center justify-between gap-2 shrink-0">
+                        <span className="text-xs font-bold text-[#E6912C]">
+                          {retryState.status === 'correct' ? 'Correct!' : 'Retry Key Move'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRetryState(null);
+                            setBoardBubble(null);
+                          }}
+                          className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+                        >
+                          Exit
+                        </button>
+                      </div>
+                      <p className="mt-1 text-xs sm:text-sm font-semibold text-[#262421]">
+                        {retryState.feedback}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-start gap-2.5 h-full min-h-0">
+                  {settings.showCoachAvatar && (
+                    <button
+                      type="button"
+                      onClick={() => setShowCoachPicker((v) => !v)}
+                      className="shrink-0 focus:outline-none"
+                      title="Switch Virtual Coach"
+                    >
+                      <CoachAvatar
+                        coachId={settings.coachId}
+                        size="bust"
+                        isSpeaking={isCoachSpeaking}
+                      />
+                    </button>
+                  )}
+
+                  {showCoachPicker ? (
+                    <div className="flex-1 min-w-0 h-full rounded-2xl bg-[#312E2B] p-2.5 border border-white/10 shadow-md overflow-y-auto flex flex-col">
+                      <div className="flex items-center justify-between px-1 pb-2 shrink-0">
+                        <span className="text-[11px] font-semibold text-slate-300">
+                          Choose Coach
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowCoachPicker(false)}
+                          className="text-[11px] font-semibold text-slate-400 hover:text-white"
+                        >
+                          Done
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {COACH_LIST.map((coach) => (
+                          <button
+                            key={coach.id}
+                            type="button"
+                            onClick={() => {
+                              onUpdateSettings({ coachId: coach.id });
+                              setShowCoachPicker(false);
+                            }}
+                            className={`flex flex-col items-center gap-1 rounded-lg p-1.5 text-center ${
+                              coach.id === settings.coachId
+                                ? 'bg-[#81B64C]/20 ring-1 ring-[#81B64C]'
+                                : 'hover:bg-white/5'
+                            }`}
+                          >
+                            <CoachAvatar coachId={coach.id} size="sm" />
+                            <span className="truncate w-full text-[10px] font-semibold text-white">
+                              {coach.name.replace('Coach ', '')}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : frozenCoach ? (
+                    <div className="relative flex-1 min-w-0 h-full">
+                      {settings.showCoachAvatar && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -left-2 top-5 h-0 w-0 border-y-[7px] border-y-transparent border-r-[9px] border-r-white"
+                        />
+                      )}
+                      <div
+                        className={`h-full w-full rounded-2xl bg-white px-3.5 py-2 text-[#262421] shadow-md overflow-y-auto flex flex-col transition-opacity duration-100 ${
+                          coachSwappingOut ? 'opacity-0' : 'opacity-80'
+                        }`}
+                      >
+                        {frozenCoach.isEmptyStart ? (
+                          <span className="text-xs sm:text-sm font-semibold text-[#262421]">
+                            {frozenCoach.headline}
+                          </span>
+                        ) : (
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2 min-w-0">
+                              {frozenCoach.classification && (
+                                <ClassificationCircleIcon
+                                  type={frozenCoach.classification}
+                                  size={20}
+                                />
+                              )}
+                              <span className="truncate text-sm font-bold text-[#262421]">
+                                {frozenCoach.headline}
+                              </span>
+                            </div>
+                            {frozenCoach.body && (
+                              <p className="text-xs text-[#4A4743] leading-snug">
+                                {frozenCoach.body}
+                              </p>
+                            )}
+                            {frozenCoach.bestReason && (
+                              <p className="text-xs font-medium text-[#5A5651] leading-snug">
+                                {frozenCoach.bestReason}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="relative flex-1 min-w-0 h-full">
+                      {settings.showCoachAvatar && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -left-2 top-5 h-0 w-0 border-y-[7px] border-y-transparent border-r-[9px] border-r-white"
+                        />
+                      )}
+                      <div className="h-full w-full rounded-2xl bg-white px-3.5 py-2 text-[#262421] shadow-md overflow-y-auto flex flex-col">
+                        {linePreview?.active && currentMove ? (
+                          <div className="flex items-center justify-between gap-2 shrink-0">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <ClassificationCircleIcon type="best" size={20} />
+                              <span className="truncate text-sm font-bold text-[#262421]">
+                                Best line: {linePreview.movesSan.join(' ')}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMoveAnim((prev) => ({ animate: false, key: prev.key + 1 }));
+                                setLinePreview(null);
+                              }}
+                              className="shrink-0 rounded-md bg-[#EFEFEF] px-2 py-0.5 text-xs font-bold text-[#262421] hover:bg-slate-200"
+                            >
+                              Back
+                            </button>
+                          </div>
+                        ) : currentMove && coachDisplay ? (
+                          (() => {
+                            const isSuboptimal =
+                              currentMove.classification === 'inaccuracy' ||
+                              currentMove.classification === 'mistake' ||
+                              currentMove.classification === 'miss' ||
+                              currentMove.classification === 'blunder';
+                            const fallbackBestReason =
+                              isSuboptimal &&
+                              currentMove.bestMoveSan &&
+                              currentMove.bestMoveSan !== currentMove.san
+                                ? `Best was ${currentMove.bestMoveSan}.`
+                                : undefined;
+                            const bestReasonText =
+                              currentMove.coachBestReason || fallbackBestReason;
+                            const evalSummaryText =
+                              currentMove.coachEvalSummary ||
+                              `Eval: ${formatEvalOneDecimal(currentMove.evalBefore)} → ${formatEvalOneDecimal(currentMove.evalAfter)}`;
+                            const hasBestLine =
+                              currentMove.bestLineSan.length > 0 &&
+                              currentMove.classification !== 'book';
+                            const hasExpandable = Boolean(
+                              isSuboptimal ||
+                                currentMove.coachDetails ||
+                                hasBestLine ||
+                                evalSummaryText
+                            );
+
+                            return (
+                              <div className="flex flex-col min-h-0">
+                                {/* Layer 1: Headline (1 line, zero numbers) */}
+                                <div className="flex items-center justify-between gap-2 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (hasExpandable) setCoachExpanded((v) => !v);
+                                    }}
+                                    className="flex items-center gap-2 min-w-0 text-left focus:outline-none"
+                                  >
+                                    <ClassificationCircleIcon
+                                      type={currentMove.classification}
+                                      size={20}
+                                    />
+                                    <span className="truncate text-sm font-bold text-[#262421]">
+                                      {coachDisplay.headline}
+                                    </span>
+                                  </button>
+
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (isCoachSpeaking) {
+                                          stopCoachSpeech();
+                                          setIsCoachSpeaking(false);
+                                        } else {
+                                          speakCoachMessage(
+                                            `${coachDisplay.headline}. ${coachDisplay.body}${
+                                              bestReasonText ? ` ${bestReasonText}` : ''
+                                            }`,
+                                            settings.coachId,
+                                            {
+                                              onStart: () => setIsCoachSpeaking(true),
+                                              onEnd: () => setIsCoachSpeaking(false),
+                                            }
+                                          );
+                                        }
+                                      }}
+                                      className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                                      title={isCoachSpeaking ? 'Stop Voice' : 'Listen'}
+                                      aria-label="Listen to Coach"
+                                    >
+                                      {isCoachSpeaking ? (
+                                        <VolumeX size={13} />
+                                      ) : (
+                                        <Volume2 size={13} />
+                                      )}
+                                    </button>
+
+                                    {hasExpandable && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setCoachExpanded((v) => !v)}
+                                        className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
+                                        aria-label={coachExpanded ? 'Collapse' : 'Expand'}
+                                      >
+                                        {coachExpanded ? (
+                                          <ChevronUp size={15} />
+                                        ) : (
+                                          <ChevronDown size={15} />
+                                        )}
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Layer 2: One short sentence + optional concise Best was ... */}
+                                <p
+                                  className={`mt-1 text-xs sm:text-[13px] text-[#3C3935] leading-snug ${
+                                    coachExpanded ? '' : 'line-clamp-2'
+                                  }`}
+                                >
+                                  {coachDisplay.body}
+                                </p>
+
+                                {(bestReasonText || hasExpandable) && (
+                                  <div className="mt-1 flex items-center justify-between gap-2 text-xs leading-snug">
+                                    <span className="truncate font-medium text-[#5A5651]">
+                                      {bestReasonText || ''}
+                                    </span>
+                                    {hasExpandable && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setCoachExpanded((v) => !v)}
+                                        className="shrink-0 font-semibold text-[#5C8B32] hover:underline"
+                                      >
+                                        {coachExpanded ? 'Show less' : 'Show more'}
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+
+                                {/* Layer 3: Expanded Details inside the fixed scrollable box (Eval drop, story, continuation line) */}
+                                {coachExpanded && (
+                                  <div className="mt-2.5 border-t border-slate-200 pt-2 space-y-2 pb-1">
+                                    <div className="text-[11px] font-mono text-slate-500 tabular-nums">
+                                      {evalSummaryText}
+                                    </div>
+                                    {currentMove.coachDetails && (
+                                      <p className="text-xs text-[#4A4743] leading-relaxed">
+                                        {currentMove.coachDetails}
+                                      </p>
+                                    )}
+                                    {hasBestLine && (
+                                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                                        <span className="truncate font-mono text-[11px] text-slate-600">
+                                          Line: {currentMove.bestLineSan.slice(0, 5).join(' ')}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={handleShowLine}
+                                          className="shrink-0 text-[11px] font-bold text-[#5C8B32] hover:underline"
+                                        >
+                                          Show line
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()
+                        ) : (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs sm:text-sm font-semibold text-[#262421]">
+                              Tap Next to start reviewing with {activeCoach.name}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* HORIZONTAL MOVE STRIP (Directly below board on mobile via order-3; middle of right panel on desktop) */}
+            <div className="order-3 shrink-0 w-full max-w-2xl mx-auto lg:max-w-none lg:order-2 flex items-center bg-[#262421] lg:bg-[#211F1C] border-t border-white/6 px-1 py-1">
               <button
                 type="button"
                 onClick={() => {
@@ -1334,316 +1684,8 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
               </button>
             </div>
 
-            {/* LOCKED COACH PANEL (h-[280px] fixed on mobile, flex-1 fixed on desktop; Coach box is a fixed window that NEVER resizes, only internal text scrolls) */}
-            <div className="h-[280px] shrink-0 lg:h-auto lg:flex-1 lg:min-h-0 lg:order-1 flex flex-col px-2.5 py-2 lg:p-3.5 overflow-hidden">
-              {retryState?.active ? (
-                <div className="flex items-start gap-2.5 h-full min-h-0">
-                  {settings.showCoachAvatar && (
-                    <CoachAvatar
-                      coachId={settings.coachId}
-                      size="bust"
-                      isSpeaking={false}
-                    />
-                  )}
-                  <div className="flex-1 min-w-0 h-full rounded-2xl bg-white px-3.5 py-2.5 text-[#262421] shadow-md overflow-y-auto flex flex-col">
-                    <div className="flex items-center justify-between gap-2 shrink-0">
-                      <span className="text-xs font-bold text-[#E6912C]">
-                        {retryState.status === 'correct' ? 'Correct!' : 'Retry Key Move'}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setRetryState(null);
-                          setBoardBubble(null);
-                        }}
-                        className="text-xs font-semibold text-slate-500 hover:text-slate-800"
-                      >
-                        Exit
-                      </button>
-                    </div>
-                    <p className="mt-1 text-xs sm:text-sm font-semibold text-[#262421]">
-                      {retryState.feedback}
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-start gap-2.5 h-full min-h-0">
-                  {settings.showCoachAvatar && (
-                    <button
-                      type="button"
-                      onClick={() => setShowCoachPicker((v) => !v)}
-                      className="shrink-0 focus:outline-none"
-                      title="Switch Virtual Coach"
-                    >
-                      <CoachAvatar
-                        coachId={settings.coachId}
-                        size="bust"
-                        isSpeaking={isCoachSpeaking}
-                      />
-                    </button>
-                  )}
-
-                  {showCoachPicker ? (
-                    <div className="flex-1 min-w-0 h-full rounded-2xl bg-[#312E2B] p-2.5 border border-white/10 shadow-md overflow-y-auto flex flex-col">
-                      <div className="flex items-center justify-between px-1 pb-2 shrink-0">
-                        <span className="text-[11px] font-semibold text-slate-300">
-                          Choose Coach
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setShowCoachPicker(false)}
-                          className="text-[11px] font-semibold text-slate-400 hover:text-white"
-                        >
-                          Done
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {COACH_LIST.map((coach) => (
-                          <button
-                            key={coach.id}
-                            type="button"
-                            onClick={() => {
-                              onUpdateSettings({ coachId: coach.id });
-                              setShowCoachPicker(false);
-                            }}
-                            className={`flex flex-col items-center gap-1 rounded-lg p-1.5 text-center ${
-                              coach.id === settings.coachId
-                                ? 'bg-[#81B64C]/20 ring-1 ring-[#81B64C]'
-                                : 'hover:bg-white/5'
-                            }`}
-                          >
-                            <CoachAvatar coachId={coach.id} size="sm" />
-                            <span className="truncate w-full text-[10px] font-semibold text-white">
-                              {coach.name.replace('Coach ', '')}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : frozenCoach ? (
-                    <div
-                      className={`flex-1 min-w-0 h-full rounded-2xl bg-white px-3.5 py-2.5 text-[#262421] shadow-md overflow-y-auto flex flex-col transition-opacity duration-100 ${
-                        coachSwappingOut ? 'opacity-0' : 'opacity-80'
-                      }`}
-                    >
-                      {frozenCoach.isEmptyStart ? (
-                        <span className="text-xs sm:text-sm font-semibold text-[#262421]">
-                          {frozenCoach.headline}
-                        </span>
-                      ) : (
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2 min-w-0">
-                            {frozenCoach.classification && (
-                              <ClassificationCircleIcon
-                                type={frozenCoach.classification}
-                                size={20}
-                              />
-                            )}
-                            <span className="truncate text-sm font-bold text-[#262421]">
-                              {frozenCoach.headline}
-                            </span>
-                          </div>
-                          {frozenCoach.body && (
-                            <p className="text-xs text-[#4A4743] leading-snug">
-                              {frozenCoach.body}
-                            </p>
-                          )}
-                          {frozenCoach.bestReason && (
-                            <p className="text-xs font-medium text-[#5A5651] leading-snug">
-                              {frozenCoach.bestReason}
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="flex-1 min-w-0 h-full rounded-2xl bg-white px-3.5 py-2.5 text-[#262421] shadow-md overflow-y-auto flex flex-col">
-                      {linePreview?.active && currentMove ? (
-                        <div className="flex items-center justify-between gap-2 shrink-0">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <ClassificationCircleIcon type="best" size={20} />
-                            <span className="truncate text-sm font-bold text-[#262421]">
-                              Best line: {linePreview.movesSan.join(' ')}
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setMoveAnim((prev) => ({ animate: false, key: prev.key + 1 }));
-                              setLinePreview(null);
-                            }}
-                            className="shrink-0 rounded-md bg-[#EFEFEF] px-2 py-0.5 text-xs font-bold text-[#262421] hover:bg-slate-200"
-                          >
-                            Back
-                          </button>
-                        </div>
-                      ) : currentMove && coachDisplay ? (
-                        (() => {
-                          const isSuboptimal =
-                            currentMove.classification === 'inaccuracy' ||
-                            currentMove.classification === 'mistake' ||
-                            currentMove.classification === 'miss' ||
-                            currentMove.classification === 'blunder';
-                          const fallbackBestReason =
-                            isSuboptimal &&
-                            currentMove.bestMoveSan &&
-                            currentMove.bestMoveSan !== currentMove.san
-                              ? `Best was ${currentMove.bestMoveSan}.`
-                              : undefined;
-                          const bestReasonText =
-                            currentMove.coachBestReason || fallbackBestReason;
-                          const evalSummaryText =
-                            currentMove.coachEvalSummary ||
-                            `Eval: ${formatEvalOneDecimal(currentMove.evalBefore)} → ${formatEvalOneDecimal(currentMove.evalAfter)}`;
-                          const hasBestLine =
-                            currentMove.bestLineSan.length > 0 &&
-                            currentMove.classification !== 'book';
-                          const hasExpandable = Boolean(
-                            isSuboptimal ||
-                              currentMove.coachDetails ||
-                              hasBestLine ||
-                              evalSummaryText
-                          );
-
-                          return (
-                            <div className="flex flex-col min-h-0">
-                              {/* Layer 1: Headline (1 line, zero numbers) */}
-                              <div className="flex items-center justify-between gap-2 shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (hasExpandable) setCoachExpanded((v) => !v);
-                                  }}
-                                  className="flex items-center gap-2 min-w-0 text-left focus:outline-none"
-                                >
-                                  <ClassificationCircleIcon
-                                    type={currentMove.classification}
-                                    size={20}
-                                  />
-                                  <span className="truncate text-sm font-bold text-[#262421]">
-                                    {coachDisplay.headline}
-                                  </span>
-                                </button>
-
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      if (isCoachSpeaking) {
-                                        stopCoachSpeech();
-                                        setIsCoachSpeaking(false);
-                                      } else {
-                                        speakCoachMessage(
-                                          `${coachDisplay.headline}. ${coachDisplay.body}${
-                                            bestReasonText ? ` ${bestReasonText}` : ''
-                                          }`,
-                                          settings.coachId,
-                                          {
-                                            onStart: () => setIsCoachSpeaking(true),
-                                            onEnd: () => setIsCoachSpeaking(false),
-                                          }
-                                        );
-                                      }
-                                    }}
-                                    className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                                    title={isCoachSpeaking ? 'Stop Voice' : 'Listen'}
-                                    aria-label="Listen to Coach"
-                                  >
-                                    {isCoachSpeaking ? (
-                                      <VolumeX size={13} />
-                                    ) : (
-                                      <Volume2 size={13} />
-                                    )}
-                                  </button>
-
-                                  {hasExpandable && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setCoachExpanded((v) => !v)}
-                                      className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
-                                      aria-label={coachExpanded ? 'Collapse' : 'Expand'}
-                                    >
-                                      {coachExpanded ? (
-                                        <ChevronUp size={15} />
-                                      ) : (
-                                        <ChevronDown size={15} />
-                                      )}
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-
-                              {/* Layer 2: One short sentence + optional concise Best was ... */}
-                              <p
-                                className={`mt-1 text-xs sm:text-[13px] text-[#3C3935] leading-snug ${
-                                  coachExpanded ? '' : 'line-clamp-2'
-                                }`}
-                              >
-                                {coachDisplay.body}
-                              </p>
-
-                              {(bestReasonText || hasExpandable) && (
-                                <div className="mt-1 flex items-center justify-between gap-2 text-xs leading-snug">
-                                  <span className="truncate font-medium text-[#5A5651]">
-                                    {bestReasonText || ''}
-                                  </span>
-                                  {hasExpandable && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setCoachExpanded((v) => !v)}
-                                      className="shrink-0 font-semibold text-[#5C8B32] hover:underline"
-                                    >
-                                      {coachExpanded ? 'Show less' : 'Show more'}
-                                    </button>
-                                  )}
-                                </div>
-                              )}
-
-                              {/* Layer 3: Expanded Details inside the fixed scrollable box (Eval drop, story, continuation line) */}
-                              {coachExpanded && (
-                                <div className="mt-2.5 border-t border-slate-200 pt-2 space-y-2 pb-1">
-                                  <div className="text-[11px] font-mono text-slate-500 tabular-nums">
-                                    {evalSummaryText}
-                                  </div>
-                                  {currentMove.coachDetails && (
-                                    <p className="text-xs text-[#4A4743] leading-relaxed">
-                                      {currentMove.coachDetails}
-                                    </p>
-                                  )}
-                                  {hasBestLine && (
-                                    <div className="flex items-center justify-between gap-2 pt-0.5">
-                                      <span className="truncate font-mono text-[11px] text-slate-600">
-                                        Line: {currentMove.bestLineSan.slice(0, 5).join(' ')}
-                                      </span>
-                                      <button
-                                        type="button"
-                                        onClick={handleShowLine}
-                                        className="shrink-0 text-[11px] font-bold text-[#5C8B32] hover:underline"
-                                      >
-                                        Show line
-                                      </button>
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })()
-                      ) : (
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs sm:text-sm font-semibold text-[#262421]">
-                            Tap Next to start reviewing with {activeCoach.name}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* BOTTOM 4-ACTION BAR: Show | Best | Retry | Next (Sticky bottom on mobile, bottom of right panel on desktop) */}
-            <div className="sticky bottom-0 z-20 lg:static shrink-0 lg:order-3 grid grid-cols-[1fr_1fr_1fr_1.7fr] items-center gap-1.5 bg-[#211F1C] border-t border-white/6 px-2.5 py-2 pb-safe">
+            {/* BOTTOM 4-ACTION BAR: Show | Best | Retry | Next (Pinned at BOTTOM on mobile via order-4; bottom of right panel on desktop) */}
+            <div className="order-4 shrink-0 w-full max-w-2xl mx-auto lg:max-w-none lg:order-3 grid grid-cols-[1fr_1fr_1fr_1.7fr] items-center gap-1.5 bg-[#211F1C] border-t border-white/6 px-2.5 py-2 pb-safe">
               <button
                 type="button"
                 disabled={!currentMove}
@@ -1711,7 +1753,7 @@ export const ReviewWorkspace: React.FC<ReviewWorkspaceProps> = ({
           </div>
         ) : (
           /* MODE B: SELF ANALYSIS (Side panel on desktop / below board on mobile) */
-          <div className="h-[300px] shrink-0 lg:h-full lg:min-h-0 flex flex-col justify-between w-full max-w-2xl mx-auto lg:max-w-none lg:col-start-2 lg:row-start-1 bg-[#211F1C] border-t lg:border lg:border-white/8 lg:rounded-2xl px-3 py-2.5 pb-safe space-y-2 overflow-hidden">
+          <div className="order-2 flex-1 min-h-0 lg:h-full flex flex-col justify-between w-full max-w-2xl mx-auto lg:max-w-none lg:col-start-2 lg:row-start-1 bg-[#211F1C] border-t lg:border lg:border-white/8 lg:rounded-2xl px-3 py-2.5 pb-safe space-y-2 overflow-hidden">
             <div className="flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-extrabold font-mono tabular-nums text-white">
